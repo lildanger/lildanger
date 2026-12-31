@@ -332,6 +332,9 @@ body {
   background: rgba(3, 4, 5, 0.82);
   backdrop-filter: blur(4px);
 }
+.rack-dialog.photo-dialog {
+  max-width: min(92vw, 440px);
+}
 .rack-dialog[open] {
   opacity: 1;
   transform: translateY(0) scale(1);

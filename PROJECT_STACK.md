@@ -62,7 +62,7 @@ lildanger/
 ├── src/
 │   ├── assets/
 │   │   ├── avatar.webp            # 方形大头照(首屏头像)
-│   │   ├── portrait.webp          # 竖版肖像(Hero 右侧铭牌)
+│   │   ├── portrait.webp          # 竖版肖像(点小头像弹出的大图)
 │   │   ├── wechat.png             # 微信二维码(弹窗打开时才加载)
 │   │   ├── works/                 # 6 个作品卡片的封面截图(16:10 WebP)
 │   │   └── fonts/                 # 自托管字体
@@ -72,6 +72,7 @@ lildanger/
 │   │   └── rack/                  # 机架风组件库
 │   │       ├── CountUp.tsx        # Motion 驱动的数字读数
 │   │       ├── Led.tsx            # 指示灯
+│   │       ├── PhotoDialog.tsx    # 点小头像弹出的大图(原生 dialog)
 │   │       ├── RackHeader.tsx     # 顶部机架导航(layoutId 下划线 + popover 移动菜单)
 │   │       ├── RackPanel.tsx      # 标准机架面板(螺丝 + 丝印 + 状态灯 + 进视口动效)
 │   │       ├── Screw.tsx          # 十字螺丝

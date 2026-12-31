@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { ArrowUpRight, Cpu, Disc, Layers, Mail, Music, Radio, Sliders } from "lucide-react";
 import { motion, MotionConfig, useScroll, useSpring } from "motion/react";
 import avatarImg from "@/assets/avatar.webp";
-import portraitImg from "@/assets/portrait.webp";
 import coverBilibili from "@/assets/works/bilibili.webp";
 import coverBp1 from "@/assets/works/border-pioneer.webp";
 import coverBp2 from "@/assets/works/border-pioneer2.webp";
@@ -13,11 +12,12 @@ import coverRapper from "@/assets/works/rapper.webp";
 import { RoleTicker } from "@/components/RoleTicker";
 import { CountUp } from "@/components/rack/CountUp";
 import { Led } from "@/components/rack/Led";
+import { PhotoDialog } from "@/components/rack/PhotoDialog";
 import { RackHeader } from "@/components/rack/RackHeader";
 import { RackPanel } from "@/components/rack/RackPanel";
 import { PanelScrews } from "@/components/rack/Screw";
 import { WechatDialog } from "@/components/rack/WechatDialog";
-import { EASE_OUT, fadeUp, stagger } from "@/lib/motion";
+import { fadeUp, stagger } from "@/lib/motion";
 
 /* ---------- 自绘 SVG 图标(GitHub / 微信) ---------- */
 
@@ -378,6 +378,7 @@ function PricingCard({ card, index }: { card: PricingCardData; index: number }) 
 
 export default function App() {
   const [showWechat, setShowWechat] = useState(false);
+  const [showPhoto, setShowPhoto] = useState(false);
   const [stage, setStage] = useState(0);
 
   // 顶部阅读进度:useScroll → useSpring,2px 琥珀线
@@ -445,8 +446,7 @@ export default function App() {
           <section id="home" aria-label="个人简介" className="scroll-mt-24">
             <div className="rack-panel relative px-4 pb-6 pt-8 sm:px-8 sm:pb-8 sm:pt-9 lg:px-10">
               <PanelScrews />
-              <div className="grid items-center gap-8 lg:grid-cols-[1.06fr_0.94fr] lg:gap-10">
-                {/* 左:身份信息 */}
+              <div className="mx-auto max-w-3xl">
                 <motion.div variants={stagger} initial="hidden" animate="show" className="min-w-0">
                   <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                     <span className="silk text-amber">LD-2026 / PERSONAL RACK</span>
@@ -457,7 +457,12 @@ export default function App() {
                   </motion.div>
 
                   <motion.div variants={fadeUp} className="mt-5 flex items-center gap-4 sm:gap-5">
-                    <div className="crt-glass relative h-24 w-24 shrink-0 p-[3px] sm:h-28 sm:w-28">
+                    <button
+                      type="button"
+                      onClick={() => setShowPhoto(true)}
+                      aria-label="查看谢补柔的大图"
+                      className="crt-glass relative h-24 w-24 shrink-0 cursor-zoom-in p-[3px] outline-offset-4 transition-transform duration-300 hover:scale-[1.04] sm:h-28 sm:w-28"
+                    >
                       <img
                         src={avatarImg}
                         alt="谢补柔 DanJuan 的头像"
@@ -466,7 +471,7 @@ export default function App() {
                         fetchPriority="high"
                         className="h-full w-full rounded-md object-cover"
                       />
-                    </div>
+                    </button>
                     <div className="min-w-0">
                       <p className="font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-rack-dim sm:text-[11px]">
                         Technical Sound Designer
@@ -531,38 +536,6 @@ export default function App() {
                     ))}
                   </motion.dl>
                 </motion.div>
-
-                {/* 右:大头照铭牌 */}
-                <motion.aside
-                  initial={{ opacity: 0, y: 24 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.15 }}
-                  className="rack-plate relative w-full p-3.5 sm:p-4"
-                >
-                  <div className="mb-3 flex items-center justify-between gap-2">
-                    <span className="silk">
-                      <span className="text-amber">LD-PORTRAIT</span> · 2026
-                    </span>
-                    <span className="silk flex items-center gap-2 text-[9px]">
-                      <Led color="green" />
-                      ON AIR
-                    </span>
-                  </div>
-                  <div className="overflow-hidden rounded-md border border-white/[0.06] bg-black/40">
-                    <img
-                      src={portraitImg}
-                      alt="谢补柔 DanJuan 的肖像"
-                      width={450}
-                      height={553}
-                      fetchPriority="high"
-                      className="aspect-[4/5] w-full object-cover"
-                    />
-                  </div>
-                  <div className="mt-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-rack-dim">
-                    <span>谢补柔 · DanJuan</span>
-                    <span className="text-amber">AUDIO / CODE</span>
-                  </div>
-                </motion.aside>
               </div>
             </div>
 
@@ -745,6 +718,7 @@ export default function App() {
         </main>
 
         {showWechat && <WechatDialog onClose={() => setShowWechat(false)} />}
+        {showPhoto && <PhotoDialog onClose={() => setShowPhoto(false)} />}
       </div>
     </MotionConfig>
   );
