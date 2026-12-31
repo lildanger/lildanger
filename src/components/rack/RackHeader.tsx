@@ -1,0 +1,135 @@
+import { useEffect, useRef, useState } from "react";
+import { Led } from "./Led";
+
+const NAV_ITEMS = [
+  { id: "home", n: "01", label: "首页" },
+  { id: "works", n: "02", label: "作品" },
+  { id: "tech", n: "03", label: "技术" },
+  { id: "rates", n: "04", label: "报价" },
+  { id: "contact", n: "05", label: "联系" },
+] as const;
+
+/** 顶部机架条导航:桌面端带滚动点亮的 LED,移动端用原生 popover API 菜单 */
+export function RackHeader() {
+  const [active, setActive] = useState<string>("home");
+  const popRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observed = new WeakSet<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        }
+      },
+      { rootMargin: "-38% 0px -55% 0px", threshold: 0 },
+    );
+    // 下方板块是空闲时才挂载的,所以用 MutationObserver 持续补挂观察目标
+    const attach = () => {
+      for (const item of NAV_ITEMS) {
+        const el = document.getElementById(item.id);
+        if (el && !observed.has(el)) {
+          observed.add(el);
+          io.observe(el);
+        }
+      }
+    };
+    attach();
+    const mo = new MutationObserver(attach);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+    };
+  }, []);
+
+  const closeMenu = () => {
+    const el = popRef.current;
+    if (el?.matches(":popover-open")) el.hidePopover();
+  };
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-50">
+      <div className="relative border-b border-white/[0.07] bg-[#0b0c0e]/95 shadow-[0_1px_0_rgba(255,255,255,0.04),0_10px_30px_rgba(0,0,0,0.45)]">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          {/* 左:铭牌 */}
+          <a href="#home" className="flex min-w-0 items-center gap-2.5" aria-label="LILDANGER 首页">
+            <Led color="green" blink />
+            <span className="font-heading text-base font-bold tracking-[0.14em] text-rack-ink sm:text-lg">
+              LILDANGER
+            </span>
+            <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-rack-dim lg:inline">
+              AUDIO · CODE
+            </span>
+          </a>
+
+          {/* 中:桌面导航 */}
+          <nav aria-label="页面导航" className="hidden items-center gap-0.5 md:flex">
+            {NAV_ITEMS.map((item) => {
+              const isActive = active === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  aria-current={isActive ? "true" : undefined}
+                  className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${
+                    isActive ? "text-amber" : "text-rack-dim hover:text-rack-ink"
+                  }`}
+                >
+                  <span className={`text-[9px] ${isActive ? "text-amber" : "text-rack-dim/50"}`}>{item.n}</span>
+                  <span>{item.label}</span>
+                  <span
+                    aria-hidden="true"
+                    className={`h-[5px] w-[5px] rounded-full transition-all ${
+                      isActive
+                        ? "bg-amber shadow-[0_0_6px_rgba(255,178,36,0.9)]"
+                        : "bg-white/10"
+                    }`}
+                  />
+                </a>
+              );
+            })}
+          </nav>
+
+          {/* 右:移动端菜单按钮 / 桌面端修订号 */}
+          <button
+            type="button"
+            className="btn-metal menu-toggle h-9 px-3 font-mono text-[11px] uppercase tracking-[0.2em]"
+            aria-haspopup="true"
+            aria-controls="rack-menu"
+            onClick={() => {
+              const el = popRef.current;
+              if (!el) return;
+              if (el.matches(":popover-open")) el.hidePopover();
+              else el.showPopover();
+            }}
+          >
+            <Led color="amber" />
+            MENU
+          </button>
+          <span className="hidden font-mono text-[10px] uppercase tracking-[0.22em] text-rack-dim md:inline">
+            REV 2026.12
+          </span>
+        </div>
+      </div>
+
+      {/* 移动端菜单(原生 popover) */}
+      <div ref={popRef} id="rack-menu" popover="auto" className="menu-popover md:hidden">
+        <nav aria-label="移动端导航" className="grid gap-1">
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              onClick={closeMenu}
+              className="flex items-center gap-3 rounded-md px-3 py-3 font-mono text-sm uppercase tracking-[0.18em] text-rack-ink transition-colors hover:bg-white/[0.05] hover:text-amber"
+            >
+              <span className="text-[10px] text-amber">{item.n}</span>
+              <span>{item.label}</span>
+              <Led color="amber" className="ml-auto" />
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+  );
+}

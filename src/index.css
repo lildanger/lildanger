@@ -1,114 +1,535 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --font-heading: "Space Grotesk", var(--font-sans);
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-
-  --animate-aurora: aurora 35s linear infinite;
-  --animate-meteor: meteor 5s linear infinite;
-  --animate-liquid-morph: liquid-morph 8s ease-in-out infinite;
-  --animate-rotate-gradient: rotate-gradient 12s linear infinite;
-  --animate-glass-sheen: glass-sheen 4s ease-in-out infinite;
-  
-  @keyframes aurora {
-    from {
-      background-position: 50% 50%, 50% 50%;
-    }
-    to {
-      background-position: 350% 50%, 350% 50%;
-    }
-  }
-
-  @keyframes meteor {
-    0% {
-      transform: rotate(215deg) translateX(0);
-      opacity: 1;
-    }
-    70% {
-      opacity: 1;
-    }
-    100% {
-      transform: rotate(215deg) translateX(-500px);
-      opacity: 0;
-    }
-  }
-
-  @keyframes liquid-morph {
-    0% {
-      border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
-    }
-    50% {
-      border-radius: 30% 60% 70% 30% / 50% 60% 30% 70%;
-    }
-    100% {
-      border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
-    }
-  }
-
-  @keyframes rotate-gradient {
-    0% {
-      transform: rotate(0deg) scale(1);
-    }
-    50% {
-      transform: rotate(180deg) scale(1.15);
-    }
-    100% {
-      transform: rotate(360deg) scale(1);
-    }
-  }
-
-  @keyframes glass-sheen {
-    0% {
-      transform: translateX(-150%) skewX(-25deg);
-    }
-    50% {
-      transform: translateX(-150%) skewX(-25deg);
-    }
-    100% {
-      transform: translateX(150%) skewX(-25deg);
-    }
-  }
+/* ---------- 自托管字体(拉丁: Sora / Geist / Geist Mono;中文: Noto Sans SC 子集;全部去掉第三方请求) ---------- */
+@font-face {
+  font-family: "Sora";
+  font-style: normal;
+  font-weight: 600 800;
+  font-display: swap;
+  src: url("./assets/fonts/sora-var.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./assets/fonts/geist-var.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./assets/fonts/geist-mono-var.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Noto Sans SC";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./assets/fonts/noto-sans-sc-subset.woff2") format("woff2");
 }
 
-@utility antialiased {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@theme {
+  --font-sans: "Geist", "Noto Sans SC", ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-heading: "Sora", "Noto Sans SC", "Geist", ui-sans-serif, sans-serif;
+  --font-mono: "Geist Mono", "Noto Sans SC", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-rack-bg: #08090b;
+  --color-rack-panel: #18191d;
+  --color-rack-edge: #2c2e34;
+  --color-rack-ink: #e9e4d6;
+  --color-rack-dim: #8e8b83;
+  --color-amber: #ffb224;
+  --color-amber-hi: #ffd37a;
+  --color-signal: #5ee08a;
+  --color-danger: #ff5646;
+}
+
+/* ---------- 可动画自定义属性(现代 CSS @property) ---------- */
+@property --sheen-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* ---------- 基础 ---------- */
+html {
+  scroll-behavior: smooth;
+  background-color: #08090b;
 }
 
 body {
-  background-color: #0a0a0a; /* neutral-950 */
-  color: #e5e5e5; /* neutral-200 */
-  overflow-x: hidden;
+  margin: 0;
+  min-height: 100vh;
+  background-color: #08090b;
+  color: var(--color-rack-ink);
   font-family: var(--font-sans);
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
+  /* 机架工作台底纹:顶部琥珀微光 + 细网格 */
+  background-image:
+    radial-gradient(ellipse 70% 42% at 50% -8%, color-mix(in oklch, #ffb224 14%, transparent), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: auto, 44px 44px, 44px 44px;
 }
 
-html {
-  scroll-behavior: smooth;
+::selection {
+  background: rgba(255, 178, 36, 0.35);
+  color: #fff8e6;
 }
 
-@utility bg-brushed-gold {
-  background-image: 
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0px, rgba(255, 255, 255, 0.06) 1px, transparent 1px, transparent 3px),
-    linear-gradient(to right, #b45309 0%, #fbbf24 30%, #f59e0b 50%, #d97706 70%, #78350f 100%);
-  background-blend-mode: overlay;
+:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
 }
 
-@utility bg-brushed-black-gold {
-  background-image: 
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 1px, transparent 1px, transparent 3px),
-    linear-gradient(to right, rgba(12, 12, 14, 0.5) 0%, rgba(30, 30, 32, 0.55) 25%, rgba(20, 18, 16, 0.5) 50%, rgba(32, 28, 24, 0.6) 75%, rgba(12, 12, 14, 0.5) 100%);
-  background-blend-mode: overlay;
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #0b0c0e;
+}
+::-webkit-scrollbar-thumb {
+  background: #2b2d32;
+  border: 2px solid #0b0c0e;
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3d4046;
 }
 
-@utility bg-brushed-green {
-  background-image: 
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0px, rgba(255, 255, 255, 0.06) 1px, transparent 1px, transparent 3px),
-    linear-gradient(to right, #047857 0%, #07c160 30%, #2ae083 50%, #06a150 70%, #024f26 100%);
-  background-blend-mode: overlay;
+/* ---------- 机架导轨(桌面端两侧带孔金属柱) ---------- */
+.rack-rail {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 22px;
+  z-index: 30;
+  pointer-events: none;
+  background-color: #101114;
+  background-image:
+    radial-gradient(circle at 50% 20px, #040405 0 3.5px, rgba(255, 255, 255, 0.09) 4.2px, transparent 5px);
+  background-size: 100% 44px;
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.7), inset 1px 0 0 rgba(255, 255, 255, 0.04);
+}
+.rack-rail-left {
+  left: 0;
+  border-right: 1px solid #24262b;
+}
+.rack-rail-right {
+  right: 0;
+  border-left: 1px solid #24262b;
+  box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.7), inset -1px 0 0 rgba(255, 255, 255, 0.04);
 }
 
+/* ---------- 面板 ---------- */
+.rack-panel {
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid #2c2e34;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0) 96px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.013) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #1c1d21 0%, #151619 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+    0 2px 0 #0b0b0d,
+    0 24px 48px -12px rgba(0, 0, 0, 0.65);
+}
+.rack-panel::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.045);
+  border-radius: 7px;
+  pointer-events: none;
+}
+
+.rack-plate {
+  position: relative;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0) 40%),
+    linear-gradient(180deg, #121316 0%, #0d0e10 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- 螺丝 ---------- */
+.screw {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #82858c 0%, #4b4e54 32%, #2a2c30 62%, #141518 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.75),
+    0 1px 1px rgba(255, 255, 255, 0.1),
+    0 2px 3px rgba(0, 0, 0, 0.7);
+}
+.screw::before,
+.screw::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 1.6px;
+  border-radius: 1px;
+  background: #0a0a0b;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.16);
+  transform: translate(-50%, -50%) rotate(var(--screw-rot, 35deg));
+}
+.screw::after {
+  transform: translate(-50%, -50%) rotate(calc(var(--screw-rot, 35deg) + 90deg));
+}
+
+/* ---------- LED ---------- */
+.led {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+.led-amber {
+  background: radial-gradient(circle at 35% 30%, #fff3cf, #ffb224 46%, #8a4a00 100%);
+  box-shadow: 0 0 6px rgba(255, 178, 36, 0.9), 0 0 16px rgba(255, 178, 36, 0.45);
+}
+.led-green {
+  background: radial-gradient(circle at 35% 30%, #d8ffe6, #3ddc7c 46%, #0c5b2c 100%);
+  box-shadow: 0 0 6px rgba(80, 224, 138, 0.9), 0 0 16px rgba(80, 224, 138, 0.4);
+}
+.led-red {
+  background: radial-gradient(circle at 35% 30%, #ffd9d2, #ff5646 46%, #6e140a 100%);
+  box-shadow: 0 0 6px rgba(255, 86, 70, 0.9), 0 0 16px rgba(255, 86, 70, 0.4);
+}
+.led-off {
+  background: #26282c;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7);
+}
+@keyframes led-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.led-blink {
+  animation: led-blink 1.7s steps(2, jump-none) infinite;
+}
+
+/* ---------- 丝印文字 ---------- */
+.silk {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #97938a;
+}
+
+/* ---------- 文字金属质感 ---------- */
+.text-metal {
+  background: linear-gradient(180deg, #ffffff 0%, #dcd6c8 36%, #9a9484 54%, #f3ecd8 72%, #7d7768 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.55)) drop-shadow(0 14px 26px rgba(0, 0, 0, 0.55));
+}
+
+/* ---------- 金属按钮 ---------- */
+.btn-metal {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 9px;
+  border: 1px solid #3a3d43;
+  color: var(--color-rack-ink);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 46%, rgba(0, 0, 0, 0.25)),
+    linear-gradient(180deg, #2c2e33, #1d1f23);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.45),
+    0 2px 0 #0a0a0b,
+    0 6px 14px rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.2s ease, border-color 0.2s ease;
+}
+.btn-metal:hover {
+  filter: brightness(1.16);
+  border-color: #4c4f57;
+}
+.btn-metal:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65), 0 0 0 #0a0a0b;
+}
+/* 移动端菜单按钮在桌面断点隐藏(.btn-metal 自带 display,故用独立规则) */
+@media (min-width: 768px) {
+  .menu-toggle {
+    display: none;
+  }
+}
+.btn-wechat {
+  border-color: #1f6b3f;
+  color: #eaffe9;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.02) 46%, rgba(0, 0, 0, 0.25)),
+    linear-gradient(180deg, #17924d, #0c5c30);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    0 2px 0 #05130b,
+    0 6px 14px rgba(0, 0, 0, 0.45);
+}
+.btn-amber {
+  border-color: #8a5a10;
+  color: #fff3d6;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.02) 46%, rgba(0, 0, 0, 0.25)),
+    linear-gradient(180deg, #c07a12, #7e4a08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    0 2px 0 #180d0a,
+    0 6px 14px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- OCR 屏幕(示波器) ---------- */
+.crt-frame {
+  position: relative;
+  border-radius: 8px;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--sheen-angle),
+    rgba(255, 178, 36, 0) 0deg 210deg,
+    rgba(255, 178, 36, 0.75) 280deg,
+    rgba(255, 211, 122, 0.9) 300deg,
+    rgba(255, 178, 36, 0) 330deg 360deg
+  );
+  animation: sheen-turn 6s linear infinite;
+  animation-play-state: paused;
+}
+.crt-frame.is-live {
+  animation-play-state: running;
+}
+@keyframes sheen-turn {
+  to { --sheen-angle: 360deg; }
+}
+.crt-screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 7px;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 178, 36, 0.07), transparent 72%),
+    #060909;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04), inset 0 8px 24px rgba(0, 0, 0, 0.9);
+}
+.crt-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.3) 0 1px, transparent 1px 3px);
+  opacity: 0.5;
+}
+.crt-glass {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid #000;
+  background: #060909;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 8px 22px rgba(0, 0, 0, 0.85);
+}
+.crt-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(120deg, rgba(255, 255, 255, 0.09) 0%, transparent 28%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.26) 0 1px, transparent 1px 3px);
+}
+
+/* ---------- 插孔 ---------- */
+.jack {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  flex: none;
+  background: radial-gradient(circle at 42% 36%, #3c3f45 0%, #121316 42%, #000 56%, #2b2d31 68%, #0e0f11 100%);
+  box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- 滚动驱动的进场动画(现代 CSS scroll-driven animations) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal-scroll {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 46%;
+    }
+  }
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- 顶部阅读进度条(scroll() timeline) ---------- */
+.scroll-progress {
+  display: none;
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 60;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #ffb224, #ffd37a);
+  box-shadow: 0 0 10px rgba(255, 178, 36, 0.8);
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-progress {
+      display: block;
+      animation: scroll-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+@keyframes scroll-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ---------- 跑马灯 ---------- */
+.marquee {
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 30s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- 光标闪烁 ---------- */
+@keyframes caret-blink {
+  0%, 45% { opacity: 1; }
+  50%, 95% { opacity: 0; }
+  100% { opacity: 1; }
+}
+.caret-blink {
+  animation: caret-blink 1.1s steps(1) infinite;
+}
+
+/* ---------- 滚动提示箭头 ---------- */
+@keyframes hint-bob {
+  0%, 100% { transform: translateY(0); opacity: 0.85; }
+  50% { transform: translateY(5px); opacity: 0.35; }
+}
+.hint-bob {
+  animation: hint-bob 1.8s ease-in-out infinite;
+}
+
+/* ---------- 原生 dialog 弹窗 + @starting-style 进入动画 ---------- */
+.rack-dialog {
+  border: none;
+  padding: 0;
+  margin: auto;
+  background: transparent;
+  color: inherit;
+  max-width: min(92vw, 380px);
+  width: 100%;
+  overflow: visible;
+}
+.rack-dialog::backdrop {
+  background: rgba(3, 4, 5, 0.82);
+  backdrop-filter: blur(4px);
+}
+.rack-dialog[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@starting-style {
+  .rack-dialog[open] {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+}
+
+/* ---------- 移动端 popover 菜单 ---------- */
+.menu-popover {
+  margin: 0;
+  inset: 66px 12px auto 12px;
+  width: auto;
+  max-width: none;
+  height: auto;
+  padding: 0.75rem;
+  border: 1px solid #2c2e34;
+  border-radius: 12px;
+  background: #151619;
+  color: var(--color-rack-ink);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.7);
+}
+.menu-popover::backdrop {
+  background: rgba(3, 4, 5, 0.72);
+}
+
+/* ---------- 卡片容器查询 ---------- */
+.mod-grid {
+  container-type: inline-size;
+}
+
+/* ---------- 细扫描线体(用于面板装饰) ---------- */
+@keyframes scan-drift {
+  from { background-position-y: 0; }
+  to { background-position-y: 44px; }
+}
+.scanlines-idle {
+  background-image: repeating-linear-gradient(0deg, rgba(255, 178, 36, 0.05) 0 1px, transparent 1px 4px);
+  animation: scan-drift 3s linear infinite;
+}
+
+/* ---------- 视口外内容跳帧渲染(大幅削减首屏样式/布局/绘制成本) ---------- */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+/* ---------- 减少动态效果 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
