@@ -3,9 +3,6 @@ import type { ReactNode } from "react";
 import { ArrowUpRight, Cpu, Disc, Layers, Mail, Music, Radio, Sliders } from "lucide-react";
 import { motion, MotionConfig, useScroll, useSpring } from "motion/react";
 import avatarImg from "@/assets/avatar.webp";
-import photo1 from "@/assets/photos/photo-1.webp";
-import photo2 from "@/assets/photos/photo-2.webp";
-import photo3 from "@/assets/photos/photo-3.webp";
 import coverBilibili from "@/assets/works/bilibili.webp";
 import coverBp1 from "@/assets/works/border-pioneer.webp";
 import coverBp2 from "@/assets/works/border-pioneer2.webp";
@@ -21,6 +18,7 @@ import { RackPanel } from "@/components/rack/RackPanel";
 import { PanelScrews } from "@/components/rack/Screw";
 import { WechatDialog } from "@/components/rack/WechatDialog";
 import { fadeUp, stagger } from "@/lib/motion";
+import { PHOTOS } from "@/lib/photos";
 
 /* ---------- 自绘 SVG 图标(GitHub / 微信) ---------- */
 
@@ -382,6 +380,8 @@ function PricingCard({ card, index }: { card: PricingCardData; index: number }) 
 export default function App() {
   const [showWechat, setShowWechat] = useState(false);
   const [showPhoto, setShowPhoto] = useState(false);
+  // 每次点小头像按顺序换下一张写真(不随机):-1 起步,第一次点击落到第 0 张
+  const [photoIndex, setPhotoIndex] = useState(-1);
   const [photoOrigin, setPhotoOrigin] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [stage, setStage] = useState(0);
 
@@ -391,7 +391,7 @@ export default function App() {
 
   useEffect(() => {
     // 预热 3 张写真:点开大图时马赛克动画不用等图片加载
-    [photo1, photo2, photo3].forEach((src) => {
+    PHOTOS.forEach((src) => {
       const img = new Image();
       img.src = src;
     });
@@ -472,6 +472,7 @@ export default function App() {
                       onClick={(e) => {
                         const r = e.currentTarget.getBoundingClientRect();
                         setPhotoOrigin({ x: r.x, y: r.y, w: r.width, h: r.height });
+                        setPhotoIndex((i) => (i + 1) % PHOTOS.length);
                         setShowPhoto(true);
                       }}
                       aria-label="查看谢补柔的大图"
@@ -500,7 +501,7 @@ export default function App() {
 
                   <motion.h1
                     variants={fadeUp}
-                    className="mt-5 font-heading text-6xl font-bold leading-[0.95] tracking-tight text-rack-ink sm:text-7xl lg:text-[5.5rem]"
+                    className="mt-5 font-display text-6xl font-semibold leading-[1.04] tracking-[-0.01em] text-rack-ink sm:text-7xl lg:text-[5.75rem]"
                   >
                     谢补柔
                   </motion.h1>
@@ -732,7 +733,9 @@ export default function App() {
         </main>
 
         {showWechat && <WechatDialog onClose={() => setShowWechat(false)} />}
-        {showPhoto && <PhotoDialog origin={photoOrigin} onClose={() => setShowPhoto(false)} />}
+        {showPhoto && (
+          <PhotoDialog photoIndex={photoIndex} origin={photoOrigin} onClose={() => setShowPhoto(false)} />
+        )}
       </div>
     </MotionConfig>
   );

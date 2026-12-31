@@ -1,13 +1,12 @@
 import { AnimatePresence, animate, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import avatarImg from "@/assets/avatar.webp";
-import photo1 from "@/assets/photos/photo-1.webp";
-import photo2 from "@/assets/photos/photo-2.webp";
-import photo3 from "@/assets/photos/photo-3.webp";
+import { PHOTOS } from "@/lib/photos";
 import { SPRING } from "@/lib/motion";
 import { PanelScrews } from "./Screw";
 
-const PHOTOS = [photo1, photo2, photo3];
+/** 切换完成后停留多久再自动关闭(毫秒) */
+const AUTO_CLOSE_MS = 1600;
 
 export type PhotoOrigin = { x: number; y: number; w: number; h: number };
 
@@ -15,6 +14,8 @@ type PhotoDialogProps = {
   onClose: () => void;
   /** 小头像在视口里的位置,马赛克变形从这里出发 */
   origin: PhotoOrigin | null;
+  /** 这次要展示第几张写真(按点击次数轮换,不随机) */
+  photoIndex: number;
 };
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -31,15 +32,15 @@ const BASE_PIXEL = 3;
 /**
  * 点点头像弹出的大图:
  * 小方形头像 → 位置/尺寸变形到大图框,途中颗粒 小 → 大 → 小(Canvas 像素化),
- * 颗粒最大的瞬间从头像图切换到随机写真;结束后交回正常 <img>,面板淡入。
+ * 颗粒最大的瞬间从头像图切换到本次轮到的写真;切换完成后停留片刻自动退出。
  */
-export function PhotoDialog({ onClose, origin }: PhotoDialogProps) {
+export function PhotoDialog({ onClose, origin, photoIndex }: PhotoDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [visible, setVisible] = useState(false);
   const [revealed, setRevealed] = useState(() => prefersReduced());
-  const [photo] = useState(() => PHOTOS[Math.floor(Math.random() * PHOTOS.length)]);
+  const photo = PHOTOS[((photoIndex % PHOTOS.length) + PHOTOS.length) % PHOTOS.length];
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -166,6 +167,13 @@ export function PhotoDialog({ onClose, origin }: PhotoDialogProps) {
   }, [visible, revealed, photo, origin]);
 
   const requestClose = () => setVisible(false);
+
+  // 切换完成后停留片刻,自己退出
+  useEffect(() => {
+    if (!revealed) return;
+    const id = window.setTimeout(() => setVisible(false), AUTO_CLOSE_MS);
+    return () => window.clearTimeout(id);
+  }, [revealed]);
 
   return (
     <dialog

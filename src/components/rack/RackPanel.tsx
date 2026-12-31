@@ -50,7 +50,7 @@ export function RackPanel({
               <span className="text-rack-dim/50">//</span>
               <span className="text-rack-dim">{label}</span>
             </div>
-            <h2 className="mt-2 flex items-center gap-3 font-heading text-2xl font-bold tracking-tight text-rack-ink sm:text-4xl">
+            <h2 className="mt-2 flex items-center gap-3 font-display text-2xl font-semibold tracking-[-0.01em] text-rack-ink sm:text-[2.5rem] sm:leading-tight">
               {icon}
               <span className="text-balance">{title}</span>
             </h2>

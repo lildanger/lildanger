@@ -29,19 +29,29 @@
   font-display: swap;
   src: url("./assets/fonts/noto-sans-sc-subset.woff2") format("woff2");
 }
+/* 标题用宋体(思源宋体 600,单字重子集),给深色机架一点印刷品的贵气 */
+@font-face {
+  font-family: "Noto Serif SC";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./assets/fonts/noto-serif-sc-subset.woff2") format("woff2");
+}
 
 @theme {
   --font-sans: "Geist", "Noto Sans SC", ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-heading: "Sora", "Noto Sans SC", "Geist", ui-sans-serif, sans-serif;
+  --font-display: "Noto Serif SC", "Sora", "Noto Sans SC", Georgia, serif;
   --font-mono: "Geist Mono", "Noto Sans SC", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --color-rack-bg: #0a0b0d;
-  --color-rack-panel: #18191d;
-  --color-rack-edge: #2c2e34;
-  --color-rack-ink: #e9e4d6;
-  --color-rack-dim: #8e8b83;
-  --color-amber: #ffb224;
-  --color-amber-hi: #ffd37a;
+  /* 中性炭黑 + 信号橙:把原来发闷的棕黑 + 芥末黄换掉 */
+  --color-rack-bg: #0b0c0e;
+  --color-rack-panel: #18191c;
+  --color-rack-edge: #2f3136;
+  --color-rack-ink: #ece7db;
+  --color-rack-dim: #8f8c84;
+  --color-amber: #ff6a1a;
+  --color-amber-hi: #ffc09b;
   --color-signal: #5ee08a;
   --color-danger: #ff5646;
 }
@@ -62,12 +72,12 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   /* 极克制的顶部微光,不要网格、不要花哨底纹 */
-  background-image: radial-gradient(ellipse 70% 36% at 50% -12%, rgba(255, 178, 36, 0.055), transparent 72%);
+  background-image: radial-gradient(ellipse 70% 36% at 50% -12%, rgba(255, 106, 26, 0.05), transparent 72%);
   background-repeat: no-repeat;
 }
 
 ::selection {
-  background: rgba(255, 178, 36, 0.35);
+  background: rgba(255, 106, 26, 0.35);
   color: #fff8e6;
 }
 
@@ -189,8 +199,8 @@ body {
   flex: none;
 }
 .led-amber {
-  background: radial-gradient(circle at 35% 30%, #ffe9b8, #ffb224 55%, #8a4a00 100%);
-  box-shadow: 0 0 4px rgba(255, 178, 36, 0.55);
+  background: radial-gradient(circle at 35% 30%, #ffd9bd, #ff6a1a 55%, #7a2c00 100%);
+  box-shadow: 0 0 4px rgba(255, 106, 26, 0.55);
 }
 .led-green {
   background: radial-gradient(circle at 35% 30%, #d2ffe2, #3ddc7c 55%, #0c5b2c 100%);
