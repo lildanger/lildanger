@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { ArrowUpRight, Cpu, Disc, Layers, Mail, Music, Radio, Sliders } from "lucide-react";
 import { motion, MotionConfig, useScroll, useSpring } from "motion/react";
@@ -19,6 +19,10 @@ import { PanelScrews } from "@/components/rack/Screw";
 import { WechatDialog } from "@/components/rack/WechatDialog";
 import { fadeUp, stagger } from "@/lib/motion";
 import { PHOTOS } from "@/lib/photos";
+import { canRun3D } from "@/lib/webgl";
+
+// Hero 3D 机架场景按需加载:动态 import 成独立 chunk,不阻塞首屏
+const RackScene = lazy(() => import("@/components/rack/RackScene"));
 
 /* ---------- 自绘 SVG 图标(GitHub / 微信) ---------- */
 
@@ -377,6 +381,46 @@ function PricingCard({ card, index }: { card: PricingCardData; index: number }) 
 
 /* ---------- 页面 ---------- */
 
+/** 3D 场景加载中 / 出错时的静态占位卡(尺寸与 RackScene 一致,避免布局跳动) */
+function RackSceneFallback() {
+  return (
+    <aside className="rack-plate relative w-full p-3.5 sm:p-4" aria-hidden="true">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <span className="silk">
+          <span className="text-amber">LD-RACK</span> · 2026
+        </span>
+        <span className="silk flex items-center gap-2 text-[9px]">
+          <Led color="green" />
+          ON AIR
+        </span>
+      </div>
+      <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-md border border-white/[0.06] bg-black/40">
+        <div className="text-center">
+          <p className="silk text-amber">LOADING 3D</p>
+          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.2em] text-rack-dim">Rack Unit LD-2026</p>
+        </div>
+      </div>
+      <div className="mt-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-rack-dim">
+        <span>谢补柔 · DanJuan</span>
+        <span className="text-amber">AUDIO / CODE</span>
+      </div>
+    </aside>
+  );
+}
+
+/** 3D 场景抛错(如 WebGL 上下文丢失)时回退静态占位,不让整页崩 */
+class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
 export default function App() {
   const [showWechat, setShowWechat] = useState(false);
   const [showPhoto, setShowPhoto] = useState(false);
@@ -384,6 +428,27 @@ export default function App() {
   const [photoIndex, setPhotoIndex] = useState(-1);
   const [photoOrigin, setPhotoOrigin] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [stage, setStage] = useState(0);
+  // Hero 3D 机架场景:首屏渲染判定资格,空闲后再加载 chunk
+  const [can3d] = useState(() => canRun3D());
+  const [show3d, setShow3d] = useState(false);
+
+  useEffect(() => {
+    if (!can3d) return;
+    type Idle3DWindow = Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const w = window as Idle3DWindow;
+    let idleId: number | undefined;
+    let timeoutId: number | undefined;
+    const run = () => setShow3d(true);
+    if (typeof w.requestIdleCallback === "function") idleId = w.requestIdleCallback(run, { timeout: 1500 });
+    else timeoutId = window.setTimeout(run, 300);
+    return () => {
+      if (idleId !== undefined) w.cancelIdleCallback?.(idleId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    };
+  }, [can3d]);
 
   // 顶部阅读进度:useScroll → useSpring,2px 琥珀线
   const { scrollYProgress } = useScroll();
@@ -456,7 +521,8 @@ export default function App() {
           <section id="home" aria-label="个人简介" className="scroll-mt-24">
             <div className="rack-panel relative px-4 pb-6 pt-8 sm:px-8 sm:pb-8 sm:pt-9 lg:px-10">
               <PanelScrews />
-              <div className="mx-auto max-w-3xl">
+              <div className={can3d ? "grid items-center gap-8 lg:grid-cols-[1.06fr_0.94fr] lg:gap-10" : "mx-auto max-w-3xl"}>
+                <div className={can3d ? "mx-auto w-full max-w-3xl lg:mx-0" : ""}>
                 <motion.div variants={stagger} initial="hidden" animate="show" className="min-w-0">
                   <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                     <span className="silk text-amber">LD-2026 / PERSONAL RACK</span>
@@ -551,6 +617,16 @@ export default function App() {
                     ))}
                   </motion.dl>
                 </motion.div>
+                </div>
+
+                {/* 右:真实光照的 3D 机架(仅桌面端;其余设备不渲染此列) */}
+                {can3d && (
+                  <SceneBoundary fallback={<RackSceneFallback />}>
+                    <Suspense fallback={<RackSceneFallback />}>
+                      {show3d ? <RackScene progress={progress} /> : <RackSceneFallback />}
+                    </Suspense>
+                  </SceneBoundary>
+                )}
               </div>
             </div>
 

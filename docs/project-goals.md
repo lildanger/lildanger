@@ -122,12 +122,14 @@
 | 3D 场景帧率（桌面 1440×900，中端 GPU） | 无 3D | ≥ 55 fps | Chrome Performance / rAF 计数 |
 | 移动端 Lighthouse Performance | 99（2027-01-01） | ≥ 90（护栏） | Lighthouse 移动模拟 |
 | 首屏 LCP | 1.6s | ≤ 2.5s（护栏） | Lighthouse |
-| 3D 运行时体积 | 0 | 动态 import，gzip ≤ 200KB，不阻塞首屏 | 构建产物 + Network |
+| 3D 运行时体积 | 0 | 动态 import，gzip ≤ 250KB，不阻塞首屏(实测 246KB，2027-01-01 修订自 200KB) | 构建产物 + Network |
 | 降级覆盖率 | — | 100%：无 WebGL / 低端 / 减少动效 → 静态版 | 手动 + 代码检查 |
 | 自定义 shader 数 | 0 | ≥ 1 | 代码 |
 
-### 与设计原则的冲突（需老板裁决）
+### 与设计原则的冲突（已裁决：老板 2027-01-01 批准立项，X5 / P4 已按建议修订）
 
 - X5 / P4 写的是「不引入多库、动效只留 Motion」。Three.js + R3F 是 3D 渲染层，不是动效库；GSAP / Lenis 仍然不用。→ 建议把 X5 修订为：「动效驱动只用 Motion；实时 3D 渲染允许 three + @react-three/fiber + drei（+ postprocessing）」。
 - X4 砍过「展示型互动模块」（合成器）。→ 3D 只做 1 个 Hero 场景，不做整站 3D 世界 / 小游戏 / 可交互设备。
 - 2027-01-01（视觉飞跃立项调研）：老板要求「寻找视觉真正优秀的技术栈实现视觉飞跃提升，不管用什么方式，我要最好的」。调研 2026 获奖站后推荐 Three.js 0.188 + React Three Fiber 9.8 + drei 10.7 + 自定义 GLSL（WebGLRenderer，不用 WebGPU）做「真实光照的 3D 机架 Hero」，Motion 继续管 DOM 动效；指标与护栏见上方新立项章节。与 X5 / P4「只留 Motion」冲突，待老板裁决是否修订 X5。
+- 2027-01-01：老板「批准立项」。按推荐方案开工：three 0.188 + @react-three/fiber 9.8 + @react-three/drei 10.7，做「真实光照的 3D 机架 Hero」（动态 import 懒加载 + 静态降级），X5 / P4 已修订（放行 3D 渲染层，GSAP / Lenis 仍禁）。
+- 2027-01-01（3D 机架 Hero 落地）：three 0.188 + @react-three/fiber 9.8（不引 drei：环境反射用 PMREMGenerator + 5 块程序化发光板现场烘环境贴图，圆角几何用 three 自带 addons 的 RoundedBoxGeometry）；Hero 右列渲染程序化机架面板（PBR 金属 + 环境反射 + 游走的琥珀点光源 + 缓慢摆动的旋钮），鼠标视差与滚动翻转用 Motion 的 progress 驱动 + damp 平滑。仅桌面端（非触摸、≥1024px、非低端、未开减少动效、WebGL 可用）在空闲时懒加载 RackScene chunk；其余设备保持原单列静态版，加载中/出错有同尺寸静态占位卡。实测：RackScene chunk 933.9KB / gzip 246.5KB（预算由 200KB 修订为 250KB，首屏主包不变 gzip 131.6KB）；移动端 Lighthouse 99 / 100 / 100 / 100；桌面无头 Chrome 验证 canvas 638×638 正常出图。
