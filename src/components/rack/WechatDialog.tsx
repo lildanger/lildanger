@@ -31,7 +31,7 @@ export function WechatDialog({ onClose }: WechatDialogProps) {
         <PanelScrews />
         <p className="silk text-amber">OUTPUT / CONTACT</p>
         <h3 id="wechat-title" className="mt-1 font-heading text-xl font-bold text-white">
-          微信扫码联系
+          扫码加我微信
         </h3>
         <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.25em] text-rack-dim">
           Scan QR — WeChat
@@ -48,7 +48,7 @@ export function WechatDialog({ onClose }: WechatDialogProps) {
           />
         </div>
 
-        <p className="mt-4 text-xs text-rack-dim">扫码添加微信好友</p>
+        <p className="mt-4 text-xs text-rack-dim">微信扫这个码，加我好友</p>
 
         <button
           type="button"

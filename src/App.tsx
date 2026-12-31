@@ -49,7 +49,7 @@ const SKILL_TAGS = [
   "独立音乐人 / 混音",
   "模拟合成器硬件",
   "游戏音乐音效",
-  "全栈软件工程",
+  "全栈开发",
 ];
 
 const STATS = [
@@ -71,7 +71,7 @@ const PROJECTS: Project[] = [
   {
     title: "押韵工具 (rapper.bajibaji.party)",
     description:
-      "专为说唱歌手与词创作者打造的在线查询利器。自研的高级拼音与音调检索算法,完美助力灵感创作。支持单押、双押及多音节极速查询。",
+      "给写词的人查押韵用的工具。单押、双押、多音节都能查，拼音和声调的检索算法是自己写的。",
     cover: coverRapper,
     link: "https://rapper.bajibaji.party/",
     tags: ["Pinyin DSP", "Rhyme Search", "Web App", "Creative Writing"],
@@ -79,7 +79,7 @@ const PROJECTS: Project[] = [
   {
     title: "在线起卦 (qigua.bajibaji.party)",
     description:
-      "用 React + TypeScript 将传统《易经》与现代网页交互深度融合。提供数字、铜钱与时间起卦排盘,简洁优雅的数字玄学交互。",
+      "用 React + TypeScript 做的起卦工具。数字、铜钱、时间三种起卦方式都有，还能排盘。",
     cover: coverQigua,
     link: "https://qigua.bajibaji.party/",
     tags: ["React / TS", "Zhouyi Divination", "Web App", "I Ching"],
@@ -87,14 +87,14 @@ const PROJECTS: Project[] = [
   {
     title: "边境开拓者 (Border Pioneer)",
     description:
-      "在 Steam 发售的独立经营游戏,荣登 2025 年国产生态独立游戏销量前十。负责游戏内完整的音乐制作、音效制作与声音设计,编写了部分音频触发 logic 与彩蛋代码,并独立完成 Linux 与 macOS 的平台适配移植与 QA。",
+      "在 Steam 上线的独立经营游戏，进了 2025 年国产生态独立游戏销量前十。游戏里的音乐、音效和声音设计都是我做的，还写了一些音频触发 logic 和彩蛋代码，Linux 和 macOS 的移植适配与 QA 也是我独立完成的。",
     cover: coverBp1,
     link: "https://store.steampowered.com/app/2346410/Border_Pioneer/",
     tags: ["2025 销量前十", "音乐与音效制作", "Game Audio", "Linux & Mac QA"],
   },
   {
     title: "边境开拓者 2 (Border Pioneer 2)",
-    description: "《边境开拓者》续作。目前是《边境开拓者 2》的游戏开发者,正在开发二代中。",
+    description: "《边境开拓者》续作。我目前在开发《边境开拓者 2》，还没做完。",
     cover: coverBp2,
     tags: ["In Development", "Game Dev", "Game Audio"],
     status: "IN DEVELOPMENT",
@@ -102,7 +102,7 @@ const PROJECTS: Project[] = [
   {
     title: "网易云音乐人 (谢补柔)",
     description:
-      "独立音乐人,积累 18,000+ 粉丝,参与制作歌曲全网播放量达 2 亿+ 次。为圣代(《Welcome 2 my HOOD》)、JR FOG(《肥宅水》)、木秦等说唱歌手与艺人提供高水准编曲与混音。",
+      "网易云 18,000+ 粉丝，参与制作的歌曲全网播放超过 2 亿次。给圣代（《Welcome 2 my HOOD》）、JR FOG（《肥宅水》）、木秦等歌手做过编曲和混音。",
     cover: coverNetease,
     link: "https://music.163.com/#/artist?id=1079143",
     tags: ["2亿+播放", "1.8万+粉丝", "编曲 / 混音", "母带", "声学处理", "现场PA", "调音"],
@@ -110,7 +110,7 @@ const PROJECTS: Project[] = [
   {
     title: "Bilibili 频道",
     description:
-      "分享游戏音频设计、编曲幕后、DSP 算法以及硬件模拟合成器电路仿真。用硬核技术与律动连接极客与乐迷。",
+      "平时发一些游戏音频设计、编曲过程、DSP 算法和模拟合成器电路仿真相关的东西。",
     cover: coverBilibili,
     link: "https://space.bilibili.com/2727",
     tags: ["Vlog", "Tutorials", "Audio Tech", "Hardware Synths"],
@@ -121,44 +121,44 @@ type TechCardData = { title: string; description: string; icon: ReactNode; tags:
 
 const TECH_CARDS: TechCardData[] = [
   {
-    title: "数字信号处理 (DSP) 与算法",
+    title: "数字信号处理（DSP）与算法",
     description:
-      "深入音频 DSP 算法、滤波器设计,有 C++/JavaScript 编写 VST/AU 音频插件的开发经验,熟练使用 Pure Data 与 Max 4 Live 进行实时音频和信号数据流的处理。",
+      "写音频 DSP 算法和滤波器设计。用 C++ / JavaScript 写过 VST/AU 插件，平时也拿 Pure Data 和 Max for Live 处理实时音频和信号。",
     icon: <Cpu className="h-5 w-5 text-amber" />,
     tags: ["DSP", "C++ / JS", "VST Plugins", "Pure Data / Max"],
   },
   {
     title: "混音 & 母带工程",
     description:
-      "10 年独立音乐制作经验,精通 Pro Tools、Ableton Live、FL Studio 等常见宿主软件。提供出版级分轨混音,曾获《中国说唱》第一季音乐制作人组季军。",
+      "做了 10 年独立音乐制作，Pro Tools、Ableton Live、FL Studio 都熟。做出版级的分轨混音，拿过《中国说唱》第一季音乐制作人组季军。",
     icon: <Sliders className="h-5 w-5 text-amber" />,
     tags: ["Pro Tools", "EQ & Compression", "Mixing & Mastering", "China Rap 3rd"],
   },
   {
     title: "合成器与模拟电路",
     description:
-      "熟悉减法合成、FM 合成等原理,精通模拟电路板设计与信号链仿真,具备独立设计与制作硬件模拟合成器(EuroRack)的经验。",
+      "懂减法合成和 FM 合成，会设计模拟电路板、做信号链仿真。自己设计和动手做过 Eurorack 硬件合成器。",
     icon: <Radio className="h-5 w-5 text-amber" />,
     tags: ["Analog Circuits", "Modular Synths", "EuroRack Hardware", "PCB Design"],
   },
   {
     title: "建筑声学与录音棚设计",
     description:
-      "掌握扎实的建筑声学与空间声场反射理论。具备录音棚声学装修与建声设计经验,曾精准定位并解决录音棚中 125Hz 处鼻音过重的驻波难题。",
+      "有建筑声学和空间声场反射的底子，做过录音棚的声学装修和建声设计。曾找出并解决一个录音棚在 125Hz 处鼻音过重的驻波问题。",
     icon: <Layers className="h-5 w-5 text-amber" />,
     tags: ["Acoustics", "Room Modes", "Studio Design", "Acoustic Tuning"],
   },
   {
-    title: "全栈式编程实力",
+    title: "全栈开发",
     description:
-      "毕业于计算机科学与技术专业,具备 10 年以上软件开发和架构经验。擅长将高性能编程技术(C++、Rust、React)与音频物理特性、DSP 算法无缝融合。",
+      "计算机科学与技术专业毕业，写了 10 年以上软件，也做架构。常用的技术是 C++、Rust、React，做的项目大多和音频、DSP 有关。",
     icon: <GithubIcon className="h-5 w-5 text-amber" />,
     tags: ["Computer Science", "C++ / Rust", "React / Web", "Custom Audio Tools"],
   },
   {
     title: "编曲与声音设计",
     description:
-      "为独立游戏制作沉浸式声景设计和动态音乐伴奏,并为芒果 TV《说唱听我的》、平安保险、爱国者等提供定制化商业广告配乐的作曲及编曲服务。",
+      "给独立游戏做过声景设计和动态音乐，也给芒果 TV《说唱听我的》、平安保险、爱国者做过广告配乐，作曲和编曲都接。",
     icon: <Disc className="h-5 w-5 text-amber" />,
     tags: ["Commercial OST", "Soundscapes", "Beatmaking", "Dynamic Audio"],
   },
@@ -181,48 +181,48 @@ const PRICING_CARDS: PricingCardData[] = [
     note: "商业授权",
     icon: <Music className="h-5 w-5 text-amber" />,
     features: [
-      "独立游戏主题曲与场景配乐定制",
-      "出版级说唱 (Hip-Hop) 伴奏定制",
-      "流行与电音等多种风格 Beat 编写",
-      "品牌与商业广告定制配乐作曲",
+      "独立游戏主题曲、场景配乐",
+      "说唱（Hip-Hop）伴奏，出版级制作",
+      "流行、电音等各种风格的 Beat",
+      "品牌和商业广告配乐，作曲加编曲",
     ],
   },
   {
     title: "分轨混音",
     price: "¥ 100",
     unit: "起 / 轨",
-    note: "功能轨整合计费",
+    note: "按功能轨计费",
     icon: <Sliders className="h-5 w-5 text-amber" />,
     features: [
-      "按轨道功能属性整合计费 (极致性价比)",
-      "同角色多轨人声 (如 Vox 1/2/3) 仅算一轨",
-      "人声与伴奏精细对齐、音修 (Melodyne)",
-      "模拟染色与动态精细雕琢,免费赠送母带",
+      "按轨道功能合并计费",
+      "同一角色的多轨人声（如 Vox 1/2/3）只算一轨",
+      "人声与伴奏对齐、音修（Melodyne）",
+      "模拟染色和动态处理，送母带",
     ],
   },
   {
     title: "声音设计与音效",
     price: "¥ 150",
     unit: "起 / 个",
-    note: "整案特惠",
+    note: "整套优惠",
     icon: <Radio className="h-5 w-5 text-amber" />,
     features: [
-      "独立游戏全站音效与环境音定制",
-      "交互式音频系统设计 (FMOD / Wwise)",
-      "硬核独创合成器与物理拟音拟真",
-      "游戏音频资源整包优化与平台适配",
+      "独立游戏全套音效和环境音",
+      "交互式音频系统（FMOD / Wwise）",
+      "自研合成器音色和拟音",
+      "音频资源包优化与平台适配",
     ],
   },
   {
     title: "全栈开发",
     price: "按需定制",
-    note: "提供免费方案评估",
+    note: "免费评估方案",
     icon: <Cpu className="h-5 w-5 text-amber" />,
     features: [
-      "音频 DSP 算法设计与 C++/JS 编写",
-      "定制化 VST / VST3 / AU 插件开发",
-      "高性能 React / TS 全栈软件外包",
-      "合成器模拟电路仿真与 PCB 咨询",
+      "音频 DSP 算法，C++ / JS 实现",
+      "定制 VST / VST3 / AU 插件",
+      "React / TS 全栈开发",
+      "合成器电路仿真与 PCB 咨询",
     ],
   },
 ];
@@ -501,10 +501,10 @@ export default function App() {
                   </motion.div>
 
                   <motion.p variants={fadeUp} className="mt-5 text-sm leading-relaxed text-rack-dim sm:text-[15px]">
-                    技术声音设计师兼音乐人,自幼写下第一行代码,与律动共振十余年。《边境开拓者》音频负责人,目前是《边境开拓者 2》的游戏开发者,正在开发二代中。
+                    我是技术声音设计师兼音乐人。从小写代码，做音乐也十多年了。《边境开拓者》的音频负责人，现在在开发《边境开拓者 2》。
                     <span className="text-rack-ink">
                       {" "}
-                      在数字世界是 Audio Programmer 与全栈开发者;在声音世界是全网 2 亿+ 播放量的独立音乐人、混音师与游戏音频总监。
+                      代码这边做 Audio Programmer 和全栈开发；音乐这边，是全网播放 2 亿+ 的独立音乐人、混音师和游戏音频总监。
                     </span>
                   </motion.p>
 
@@ -571,7 +571,7 @@ export default function App() {
                 href="#works"
                 className="hint-bob flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-rack-dim transition-colors hover:text-amber"
               >
-                Scroll · 向下探索
+                Scroll · 往下看
                 <span aria-hidden="true">▼</span>
               </a>
             </div>
@@ -583,8 +583,8 @@ export default function App() {
               id="works"
               code="M-01"
               label="WORKS & CREATIONS"
-              title="核心作品与平台"
-              description="主要发布平台、独立网站及音乐作品。点击任意模块跳转。"
+              title="作品"
+              description="做过的项目和常驻的平台，点卡片打开。"
               status="MODULES ONLINE"
             >
               <div className="mod-grid">
@@ -609,8 +609,8 @@ export default function App() {
               id="tech"
               code="M-02"
               label="AUDIO TECH & DOMAIN KNOWLEDGE"
-              title="音频技术与专业研究领域"
-              description="自幼编程,拥有 10+ 年制作经验,涵盖软件、算法、硬核声学及硬件仿真等前沿领域。"
+              title="音频技术"
+              description="从小写代码，做音乐 10 年以上。方向有软件、算法、声学和硬件仿真。"
               status="SIGNAL LOCKED"
             >
               <motion.div
@@ -652,8 +652,8 @@ export default function App() {
               id="rates"
               code="M-03"
               label="PATCH BAY · SERVICES & RATES"
-              title="业务合作与报价"
-              description="编曲、混音、声音设计与全栈开发,按需组合。"
+              title="合作与报价"
+              description="编曲、混音、声音设计、全栈开发，可以单独做，也可以一起做。"
               status="ACCEPTING PATCHES"
             >
               <motion.div
@@ -676,12 +676,12 @@ export default function App() {
               id="contact"
               code="M-04"
               label="OUTPUT · GET IN TOUCH"
-              title="欢迎技术交流与业务合作"
+              title="联系我"
               status="OPEN CHANNELS"
             >
               <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
                 <p className="text-sm leading-relaxed text-rack-dim">
-                  如果您在混音、母带、编曲、声学、DAW 使用,或者在音频算法、模拟电路仿真等方向有探讨意向,或者寻求游戏音乐音效外包合作,欢迎随时通过以下方式与我取得联系。
+                  混音、母带、编曲、声学、DAW 使用上的问题，音频算法、模拟电路仿真方向的讨论，或者游戏音乐音效的外包合作，都可以直接找我。
                 </p>
 
                 <div className="mt-6 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
