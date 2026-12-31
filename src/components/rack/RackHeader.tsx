@@ -54,10 +54,10 @@ export function RackHeader() {
       <div className="relative border-b border-white/[0.07] bg-[#0b0c0e]/95 shadow-[0_1px_0_rgba(255,255,255,0.04),0_10px_30px_rgba(0,0,0,0.45)]">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           {/* 左:铭牌 */}
-          <a href="#home" className="flex min-w-0 items-center gap-2.5" aria-label="LILDANGER 首页">
+          <a href="#home" className="flex min-w-0 items-center gap-2.5" aria-label="DanJuan 首页">
             <Led color="green" />
             <span className="font-heading text-base font-bold tracking-[0.14em] text-rack-ink sm:text-lg">
-              LILDANGER
+              DanJuan
             </span>
             <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-rack-dim lg:inline">
               AUDIO · CODE

@@ -40,7 +40,7 @@ export function WechatDialog({ onClose }: WechatDialogProps) {
         <div className="crt-glass mx-auto mt-5 aspect-square w-60 p-2 sm:w-64">
           <img
             src={wechatImg}
-            alt="LILDANGER 的微信二维码"
+            alt="DanJuan 的微信二维码"
             width={256}
             height={256}
             decoding="async"

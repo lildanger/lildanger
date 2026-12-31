@@ -100,7 +100,7 @@ const PROJECTS: Project[] = [
     status: "IN DEVELOPMENT",
   },
   {
-    title: "网易云音乐人 (蛋卷)",
+    title: "网易云音乐人 (谢补柔)",
     description:
       "独立音乐人,积累 18,000+ 粉丝,参与制作歌曲全网播放量达 2 亿+ 次。为圣代(《Welcome 2 my HOOD》)、JR FOG(《肥宅水》)、木秦等说唱歌手与艺人提供高水准编曲与混音。",
     cover: coverNetease,
@@ -460,7 +460,7 @@ export default function App() {
                     <div className="crt-glass relative h-24 w-24 shrink-0 p-[3px] sm:h-28 sm:w-28">
                       <img
                         src={avatarImg}
-                        alt="蛋卷 LILDANGER 的头像"
+                        alt="谢补柔 DanJuan 的头像"
                         width={420}
                         height={420}
                         fetchPriority="high"
@@ -483,10 +483,10 @@ export default function App() {
                     variants={fadeUp}
                     className="mt-5 font-heading text-6xl font-bold leading-[0.95] tracking-tight text-rack-ink sm:text-7xl lg:text-[5.5rem]"
                   >
-                    蛋卷
+                    谢补柔
                   </motion.h1>
                   <motion.p variants={fadeUp} className="mt-1.5 font-mono text-sm font-medium tracking-[0.46em] text-amber sm:text-base">
-                    LILDANGER
+                    DanJuan
                   </motion.p>
 
                   {/* 身份轮播屏 */}
@@ -551,7 +551,7 @@ export default function App() {
                   <div className="overflow-hidden rounded-md border border-white/[0.06] bg-black/40">
                     <img
                       src={portraitImg}
-                      alt="蛋卷 LILDANGER 的肖像"
+                      alt="谢补柔 DanJuan 的肖像"
                       width={450}
                       height={553}
                       fetchPriority="high"
@@ -559,7 +559,7 @@ export default function App() {
                     />
                   </div>
                   <div className="mt-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-rack-dim">
-                    <span>蛋卷 · LILDANGER</span>
+                    <span>谢补柔 · DanJuan</span>
                     <span className="text-amber">AUDIO / CODE</span>
                   </div>
                 </motion.aside>
@@ -733,9 +733,9 @@ export default function App() {
           <footer className="relative pb-12">
             <div className="rack-panel px-6 py-6 text-center">
               <PanelScrews />
-              <p className="font-heading text-sm font-semibold tracking-[0.3em] text-rack-ink">LILDANGER</p>
+              <p className="font-heading text-sm font-semibold tracking-[0.3em] text-rack-ink">DanJuan</p>
               <p className="mt-1.5 font-mono text-[10px] tracking-[0.2em] text-rack-dim">
-                © {YEAR} LILDANGER · 一念即是极乐
+                © {YEAR} DanJuan · 一念即是极乐
               </p>
               <p className="mt-2.5 font-mono text-[9px] uppercase tracking-[0.18em] text-rack-dim/60">
                 React 19 · Vite 8 · Tailwind v4 · Motion · Cloudflare Workers
