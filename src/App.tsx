@@ -501,7 +501,7 @@ export default function App() {
 
                   <motion.h1
                     variants={fadeUp}
-                    className="mt-5 font-display text-6xl font-semibold leading-[1.04] tracking-[-0.01em] text-rack-ink sm:text-7xl lg:text-[5.75rem]"
+                    className="mt-5 font-heading text-6xl font-bold leading-[0.95] tracking-tight text-rack-ink sm:text-7xl lg:text-[5.5rem]"
                   >
                     谢补柔
                   </motion.h1>
