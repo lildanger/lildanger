@@ -3,6 +3,9 @@ import type { ReactNode } from "react";
 import { ArrowUpRight, Cpu, Disc, Layers, Mail, Music, Radio, Sliders } from "lucide-react";
 import { motion, MotionConfig, useScroll, useSpring } from "motion/react";
 import avatarImg from "@/assets/avatar.webp";
+import photo1 from "@/assets/photos/photo-1.webp";
+import photo2 from "@/assets/photos/photo-2.webp";
+import photo3 from "@/assets/photos/photo-3.webp";
 import coverBilibili from "@/assets/works/bilibili.webp";
 import coverBp1 from "@/assets/works/border-pioneer.webp";
 import coverBp2 from "@/assets/works/border-pioneer2.webp";
@@ -379,6 +382,7 @@ function PricingCard({ card, index }: { card: PricingCardData; index: number }) 
 export default function App() {
   const [showWechat, setShowWechat] = useState(false);
   const [showPhoto, setShowPhoto] = useState(false);
+  const [photoOrigin, setPhotoOrigin] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [stage, setStage] = useState(0);
 
   // 顶部阅读进度:useScroll → useSpring,2px 琥珀线
@@ -386,6 +390,12 @@ export default function App() {
   const progress = useSpring(scrollYProgress, { stiffness: 300, damping: 30, mass: 1, restDelta: 0.001 });
 
   useEffect(() => {
+    // 预热 3 张写真:点开大图时马赛克动画不用等图片加载
+    [photo1, photo2, photo3].forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+
     // 首屏渲染完成后,借助空闲时间逐个挂载下方板块,把大任务拆成小任务
     type IdleWindow = Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -459,7 +469,11 @@ export default function App() {
                   <motion.div variants={fadeUp} className="mt-5 flex items-center gap-4 sm:gap-5">
                     <button
                       type="button"
-                      onClick={() => setShowPhoto(true)}
+                      onClick={(e) => {
+                        const r = e.currentTarget.getBoundingClientRect();
+                        setPhotoOrigin({ x: r.x, y: r.y, w: r.width, h: r.height });
+                        setShowPhoto(true);
+                      }}
                       aria-label="查看谢补柔的大图"
                       className="crt-glass relative h-24 w-24 shrink-0 cursor-zoom-in p-[3px] outline-offset-4 transition-transform duration-300 hover:scale-[1.04] sm:h-28 sm:w-28"
                     >
@@ -718,7 +732,7 @@ export default function App() {
         </main>
 
         {showWechat && <WechatDialog onClose={() => setShowWechat(false)} />}
-        {showPhoto && <PhotoDialog onClose={() => setShowPhoto(false)} />}
+        {showPhoto && <PhotoDialog origin={photoOrigin} onClose={() => setShowPhoto(false)} />}
       </div>
     </MotionConfig>
   );

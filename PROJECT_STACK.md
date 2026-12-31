@@ -72,7 +72,7 @@ lildanger/
 │   │   └── rack/                  # 机架风组件库
 │   │       ├── CountUp.tsx        # Motion 驱动的数字读数
 │   │       ├── Led.tsx            # 指示灯
-│   │       ├── PhotoDialog.tsx    # 点小头像弹出的大图(原生 dialog)
+│   │       ├── PhotoDialog.tsx    # 点小头像:Canvas 马赛克变形到大图(小→大→小颗粒),随机写真
 │   │       ├── RackHeader.tsx     # 顶部机架导航(layoutId 下划线 + popover 移动菜单)
 │   │       ├── RackPanel.tsx      # 标准机架面板(螺丝 + 丝印 + 状态灯 + 进视口动效)
 │   │       ├── Screw.tsx          # 十字螺丝
