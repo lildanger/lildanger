@@ -14,7 +14,7 @@ export function Led({ color = "amber", blink = false, className = "", size }: Le
   return (
     <span
       aria-hidden="true"
-      className={`led led-${color}${blink ? " led-blink" : ""}${className ? ` ${className}` : ""}`}
+      className={`led led-${color}${blink ? " led-breathe" : ""}${className ? ` ${className}` : ""}`}
       style={size ? ({ width: size, height: size } as CSSProperties) : undefined}
     />
   );

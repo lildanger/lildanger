@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { prefersReducedMotion } from "@/lib/motion";
+import { animate, motion, useInView, useMotionValue, useTransform } from "motion/react";
+import { useEffect, useRef } from "react";
 
 type CountUpProps = {
   to: number;
@@ -9,52 +9,22 @@ type CountUpProps = {
   className?: string;
 };
 
-/** 进入视口后从 0 滚动到目标值的数字读数 */
-export function CountUp({ to, decimals = 0, suffix = "", duration = 1600, className = "" }: CountUpProps) {
+/** 进入视口后由 Motion 的 animate() 驱动数字滚到位 */
+export function CountUp({ to, decimals = 0, suffix = "", duration = 1.8, className }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  const started = useRef(false);
-  const [value, setValue] = useState(() => (prefersReducedMotion() ? to : 0));
+  const inView = useInView(ref, { once: true, margin: "-15% 0px" });
+  const value = useMotionValue(0);
+  const text = useTransform(value, (v) => `${v.toFixed(decimals)}${suffix}`);
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
-    const el = ref.current;
-    if (!el) return;
-
-    let raf = 0;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries[0]?.isIntersecting || started.current) return;
-        started.current = true;
-        const t0 = performance.now();
-        const step = (now: number) => {
-          const p = Math.min(1, (now - t0) / duration);
-          const eased = 1 - Math.pow(1 - p, 4);
-          setValue(to * eased);
-          if (p < 1) raf = requestAnimationFrame(step);
-        };
-        raf = requestAnimationFrame(step);
-      },
-      { threshold: 0.4 },
-    );
-    io.observe(el);
-
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf);
-    };
-  }, [to, duration]);
+    if (!inView) return;
+    const controls = animate(value, to, { duration, ease: [0.16, 1, 0.3, 1] });
+    return () => controls.stop();
+  }, [inView, value, to, duration]);
 
   return (
-    <span ref={ref} className={`relative inline-block tabular-nums ${className}`}>
-      {/* 用最终文字撑开宽度,数字滚动时不会引起布局抖动 */}
-      <span aria-hidden="true" className="invisible">
-        {to.toFixed(decimals)}
-        {suffix}
-      </span>
-      <span aria-hidden="true" className="absolute inset-0">
-        {value.toFixed(decimals)}
-        {suffix}
-      </span>
+    <span ref={ref} className={className}>
+      <motion.span aria-hidden="true">{text}</motion.span>
       <span className="sr-only">
         {to}
         {suffix}

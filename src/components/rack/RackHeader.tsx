@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Led } from "./Led";
 
@@ -54,7 +55,7 @@ export function RackHeader() {
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           {/* 左:铭牌 */}
           <a href="#home" className="flex min-w-0 items-center gap-2.5" aria-label="LILDANGER 首页">
-            <Led color="green" blink />
+            <Led color="green" />
             <span className="font-heading text-base font-bold tracking-[0.14em] text-rack-ink sm:text-lg">
               LILDANGER
             </span>
@@ -72,20 +73,20 @@ export function RackHeader() {
                   key={item.id}
                   href={`#${item.id}`}
                   aria-current={isActive ? "true" : undefined}
-                  className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${
+                  className={`relative flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${
                     isActive ? "text-amber" : "text-rack-dim hover:text-rack-ink"
                   }`}
                 >
                   <span className={`text-[9px] ${isActive ? "text-amber" : "text-rack-dim/50"}`}>{item.n}</span>
                   <span>{item.label}</span>
-                  <span
-                    aria-hidden="true"
-                    className={`h-[5px] w-[5px] rounded-full transition-all ${
-                      isActive
-                        ? "bg-amber shadow-[0_0_6px_rgba(255,178,36,0.9)]"
-                        : "bg-white/10"
-                    }`}
-                  />
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-underline"
+                      aria-hidden="true"
+                      className="absolute inset-x-2 -bottom-[1px] h-[2px] rounded-full bg-amber"
+                      transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                    />
+                  )}
                 </a>
               );
             })}

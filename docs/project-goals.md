@@ -72,3 +72,7 @@
 | Lighthouse SEO（移动） | 100 | 达标 | — |
 
 内容护栏核对：作品 6 个（原 5 个 + 新增《边境开拓者 2》开发中卡片）、技术领域 6 个、报价 4 项、联系渠道 3 个（微信 / 邮件 / GitHub）——全部保留。新增文案「技术声音设计师兼音乐人 / Technical Sound Designer · Music Producer · Audio Programmer」「《边境开拓者》音频负责人 / Game Audio Lead」「《边境开拓者 2》开发者，正在开发中」已写入 Hero 与作品区。
+
+## 修订记录
+
+- 2027-01-01:按老板反馈「保留深色机架风、在原有基础上精修」:去掉发光/流光/渐变字/闪烁等 AI 味装饰,收敛为 1px 细线 + 哑光金属层次 + 克制的琥珀强调;砍掉 Web Audio 合成器模块(不维护);引入 Motion 取代手写动效(轮播、数字滚动、进场、导航 layoutId、滚动进度条);6 个作品卡片换成各自的内容截图封面;头像换成大头照并新增竖版肖像铭牌。移动端 Lighthouse 复测:Performance 99 / Accessibility 100 / Best Practices 100 / SEO 100(TBT 0ms,CLS 0)。

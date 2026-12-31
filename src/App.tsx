@@ -1,28 +1,25 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import {
-  ArrowUpRight,
-  Cpu,
-  Disc,
-  Gamepad2,
-  Layers,
-  Mail,
-  Music,
-  Radio,
-  Sliders,
-  Tv,
-} from "lucide-react";
+import { ArrowUpRight, Cpu, Disc, Layers, Mail, Music, Radio, Sliders } from "lucide-react";
+import { motion, MotionConfig, useScroll, useSpring } from "motion/react";
 import avatarImg from "@/assets/avatar.webp";
+import portraitImg from "@/assets/portrait.webp";
+import coverBilibili from "@/assets/works/bilibili.webp";
+import coverBp1 from "@/assets/works/border-pioneer.webp";
+import coverBp2 from "@/assets/works/border-pioneer2.webp";
+import coverNetease from "@/assets/works/netease.webp";
+import coverQigua from "@/assets/works/qigua.webp";
+import coverRapper from "@/assets/works/rapper.webp";
+import { RoleTicker } from "@/components/RoleTicker";
 import { CountUp } from "@/components/rack/CountUp";
-import { DecodeText } from "@/components/rack/DecodeText";
 import { Led } from "@/components/rack/Led";
 import { RackHeader } from "@/components/rack/RackHeader";
 import { RackPanel } from "@/components/rack/RackPanel";
 import { PanelScrews } from "@/components/rack/Screw";
-import { SynthModule } from "@/components/rack/SynthModule";
 import { WechatDialog } from "@/components/rack/WechatDialog";
+import { EASE_OUT, fadeUp, stagger } from "@/lib/motion";
 
-/* ---------- 自绘 SVG 图标(GitHub / 微信 / 八卦) ---------- */
+/* ---------- 自绘 SVG 图标(GitHub / 微信) ---------- */
 
 const GithubIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" className={className} aria-hidden="true">
@@ -35,40 +32,6 @@ const WechatIcon = ({ className }: { className?: string }) => (
     <path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z" />
   </svg>
 );
-
-const BaguaSolid = ({ y }: { y: number }) => (
-  <line x1="41" y1={y} x2="59" y2={y} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-);
-
-const BaguaBroken = ({ y }: { y: number }) => (
-  <g>
-    <line x1="41" y1={y} x2="48.5" y2={y} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    <line x1="51.5" y1={y} x2="59" y2={y} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-  </g>
-);
-
-const BaguaIcon = ({ className }: { className?: string }) => {
-  const line1 = 14;
-  const line2 = 19;
-  const line3 = 24;
-  return (
-    <svg viewBox="0 0 100 100" fill="none" className={className} aria-hidden="true">
-      <g transform="rotate(0, 50, 50)"><BaguaSolid y={line1} /><BaguaSolid y={line2} /><BaguaSolid y={line3} /></g>
-      <g transform="rotate(45, 50, 50)"><BaguaBroken y={line1} /><BaguaSolid y={line2} /><BaguaSolid y={line3} /></g>
-      <g transform="rotate(90, 50, 50)"><BaguaSolid y={line1} /><BaguaBroken y={line2} /><BaguaSolid y={line3} /></g>
-      <g transform="rotate(135, 50, 50)"><BaguaBroken y={line1} /><BaguaBroken y={line2} /><BaguaSolid y={line3} /></g>
-      <g transform="rotate(180, 50, 50)"><BaguaBroken y={line1} /><BaguaBroken y={line2} /><BaguaBroken y={line3} /></g>
-      <g transform="rotate(225, 50, 50)"><BaguaSolid y={line1} /><BaguaBroken y={line2} /><BaguaBroken y={line3} /></g>
-      <g transform="rotate(270, 50, 50)"><BaguaBroken y={line1} /><BaguaSolid y={line2} /><BaguaBroken y={line3} /></g>
-      <g transform="rotate(315, 50, 50)"><BaguaSolid y={line1} /><BaguaSolid y={line2} /><BaguaBroken y={line3} /></g>
-      <circle cx="50" cy="50" r="18" fill="white" />
-      <path d="M 50 32 A 18 18 0 0 0 50 68 A 9 9 0 0 0 50 50 A 9 9 0 0 1 50 32 Z" fill="currentColor" />
-      <circle cx="50" cy="41" r="2.2" fill="white" />
-      <circle cx="50" cy="59" r="2.2" fill="currentColor" />
-      <circle cx="50" cy="50" r="18.2" stroke="currentColor" strokeWidth="1.2" fill="none" />
-    </svg>
-  );
-};
 
 /* ---------- 数据 ---------- */
 
@@ -98,8 +61,8 @@ const STATS = [
 type Project = {
   title: string;
   description: string;
+  cover: string;
   link?: string;
-  icon: ReactNode;
   tags: string[];
   status?: string;
 };
@@ -109,31 +72,30 @@ const PROJECTS: Project[] = [
     title: "押韵工具 (rapper.bajibaji.party)",
     description:
       "专为说唱歌手与词创作者打造的在线查询利器。自研的高级拼音与音调检索算法,完美助力灵感创作。支持单押、双押及多音节极速查询。",
+    cover: coverRapper,
     link: "https://rapper.bajibaji.party/",
-    icon: <Disc className="h-6 w-6 text-amber" />,
     tags: ["Pinyin DSP", "Rhyme Search", "Web App", "Creative Writing"],
   },
   {
-    title: "在线起卦",
+    title: "在线起卦 (qigua.bajibaji.party)",
     description:
       "用 React + TypeScript 将传统《易经》与现代网页交互深度融合。提供数字、铜钱与时间起卦排盘,简洁优雅的数字玄学交互。",
+    cover: coverQigua,
     link: "https://qigua.bajibaji.party/",
-    icon: <BaguaIcon className="h-6 w-6 text-amber" />,
     tags: ["React / TS", "Zhouyi Divination", "Web App", "I Ching"],
   },
   {
     title: "边境开拓者 (Border Pioneer)",
     description:
       "在 Steam 发售的独立经营游戏,荣登 2025 年国产生态独立游戏销量前十。负责游戏内完整的音乐制作、音效制作与声音设计,编写了部分音频触发 logic 与彩蛋代码,并独立完成 Linux 与 macOS 的平台适配移植与 QA。",
+    cover: coverBp1,
     link: "https://store.steampowered.com/app/2346410/Border_Pioneer/",
-    icon: <Gamepad2 className="h-6 w-6 text-amber" />,
     tags: ["2025 销量前十", "音乐与音效制作", "Game Audio", "Linux & Mac QA"],
   },
   {
     title: "边境开拓者 2 (Border Pioneer 2)",
-    description:
-      "《边境开拓者》续作。目前是《边境开拓者 2》的游戏开发者,正在开发二代中。",
-    icon: <Gamepad2 className="h-6 w-6 text-amber" />,
+    description: "《边境开拓者》续作。目前是《边境开拓者 2》的游戏开发者,正在开发二代中。",
+    cover: coverBp2,
     tags: ["In Development", "Game Dev", "Game Audio"],
     status: "IN DEVELOPMENT",
   },
@@ -141,16 +103,16 @@ const PROJECTS: Project[] = [
     title: "网易云音乐人 (蛋卷)",
     description:
       "独立音乐人,积累 18,000+ 粉丝,参与制作歌曲全网播放量达 2 亿+ 次。为圣代(《Welcome 2 my HOOD》)、JR FOG(《肥宅水》)、木秦等说唱歌手与艺人提供高水准编曲与混音。",
+    cover: coverNetease,
     link: "https://music.163.com/#/artist?id=1079143",
-    icon: <Music className="h-6 w-6 text-amber" />,
     tags: ["2亿+播放", "1.8万+粉丝", "编曲 / 混音", "母带", "声学处理", "现场PA", "调音"],
   },
   {
     title: "Bilibili 频道",
     description:
       "分享游戏音频设计、编曲幕后、DSP 算法以及硬件模拟合成器电路仿真。用硬核技术与律动连接极客与乐迷。",
+    cover: coverBilibili,
     link: "https://space.bilibili.com/2727",
-    icon: <Tv className="h-6 w-6 text-amber" />,
     tags: ["Vlog", "Tutorials", "Audio Tech", "Hardware Synths"],
   },
 ];
@@ -270,10 +232,8 @@ const TECH_STACK = [
   "TypeScript 7",
   "Tailwind CSS v4",
   "Vite 8",
-  "Web Audio API",
-  "Canvas 2D",
-  "Scroll-driven CSS",
-  "CSS @property",
+  "Motion",
+  "Cloudflare Workers",
   "C++",
   "Rust",
   "DSP",
@@ -287,87 +247,86 @@ const TECH_STACK = [
 
 const YEAR = new Date().getFullYear();
 
+const VIEWPORT_ONCE = { once: true, margin: "0px 0px -8% 0px" } as const;
+
 /* ---------- 子组件 ---------- */
 
 function WorkCard({ project, index }: { project: Project; index: number }) {
   const isDev = !project.link;
-  const body = (
-    <>
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-white/[0.07] bg-black/40">
-            {project.icon}
+
+  const inner = (
+    <motion.article
+      variants={fadeUp}
+      whileHover={{ y: -4 }}
+      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+      className="rack-plate group flex h-full flex-col overflow-hidden rounded-lg"
+    >
+      <div className="relative overflow-hidden border-b border-white/[0.05] bg-black/40">
+        <img
+          src={project.cover}
+          alt={`${project.title} 封面`}
+          loading="lazy"
+          decoding="async"
+          width={800}
+          height={500}
+          className="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.035]"
+        />
+        {isDev && (
+          <span className="silk absolute left-3 top-3 flex items-center gap-1.5 rounded border border-amber/25 bg-[#0b0c0e]/90 px-2 py-1 text-[9px] text-amber">
+            <Led color="amber" />
+            {project.status}
           </span>
-          <div className="min-w-0">
-            <div className="silk text-[9px] text-amber/85">MOD-{String(index + 1).padStart(2, "0")}</div>
-            <h3 className="font-heading text-base font-semibold leading-snug text-rack-ink transition-colors group-hover:text-amber-hi sm:text-lg">
-              {project.title}
-            </h3>
-          </div>
-        </div>
-        <Led color={isDev ? "amber" : "green"} blink={isDev} className="mt-1 opacity-60 transition-opacity group-hover:opacity-100" />
+        )}
       </div>
 
-      <p className="mt-3 flex-1 text-[13px] leading-relaxed text-rack-dim sm:text-sm">{project.description}</p>
-
-      <div className="mt-3.5 flex flex-wrap gap-1.5">
-        {project.tags.map((tag) => (
-          <span
-            key={tag}
-            className="rounded border border-white/[0.06] bg-black/25 px-1.5 py-0.5 font-mono text-[10px] tracking-[0.06em] text-rack-dim"
-          >
-            {tag}
-          </span>
-        ))}
-      </div>
-
-      <div className="mt-4 flex items-center justify-between border-t border-white/[0.05] pt-3">
-        {isDev ? (
-          <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-amber">
-            <Led color="amber" blink />
-            {project.status ?? "IN DEVELOPMENT"}
-          </span>
-        ) : (
-          <>
-            <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-amber">
-              <span className="jack" aria-hidden="true" />
-              PATCH → OPEN
-            </span>
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="silk text-[9px] text-amber/85">MOD-{String(index + 1).padStart(2, "0")}</span>
+          {!isDev && (
             <ArrowUpRight
               className="h-4 w-4 text-rack-dim transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-amber"
               aria-hidden="true"
             />
-          </>
-        )}
+          )}
+        </div>
+        <h3 className="mt-1.5 font-heading text-base font-semibold leading-snug text-rack-ink transition-colors group-hover:text-amber-hi sm:text-[17px]">
+          {project.title}
+        </h3>
+        <p className="mt-2 flex-1 text-[13px] leading-relaxed text-rack-dim">{project.description}</p>
+        <div className="mt-3.5 flex flex-wrap gap-1.5 border-t border-white/[0.05] pt-3">
+          {project.tags.map((tag) => (
+            <span
+              key={tag}
+              className="rounded border border-white/[0.06] bg-black/25 px-1.5 py-0.5 font-mono text-[10px] tracking-[0.06em] text-rack-dim"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
       </div>
-    </>
+    </motion.article>
   );
-
-  const baseClass =
-    "rack-plate group relative flex flex-col rounded-lg p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber/40 hover:shadow-[0_0_0_1px_rgba(255,178,36,0.18),0_18px_40px_-16px_rgba(255,178,36,0.25)] sm:p-5";
 
   if (project.link) {
     return (
-      <a href={project.link} target="_blank" rel="noopener noreferrer" className={baseClass}>
-        {body}
+      <a href={project.link} target="_blank" rel="noopener noreferrer" className="block h-full">
+        {inner}
       </a>
     );
   }
-  return <div className={`${baseClass} border-amber/15`}>{body}</div>;
+  return <div className="h-full">{inner}</div>;
 }
 
 function TechCard({ card, index }: { card: TechCardData; index: number }) {
   return (
-    <article className="rack-plate group relative flex flex-col rounded-lg p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber/35 sm:p-5">
+    <motion.article variants={fadeUp} className="rack-plate group relative flex flex-col rounded-lg p-4 sm:p-5">
       <div className="flex items-center justify-between">
         <span className="flex h-10 w-10 items-center justify-center rounded-md border border-white/[0.07] bg-black/40">
           {card.icon}
         </span>
         <span className="silk text-[9px]">CH-{String(index + 1).padStart(2, "0")}</span>
       </div>
-      <h3 className="mt-3.5 font-heading text-base font-semibold text-rack-ink transition-colors group-hover:text-amber-hi">
-        {card.title}
-      </h3>
+      <h3 className="mt-3.5 font-heading text-base font-semibold text-rack-ink">{card.title}</h3>
       <p className="mt-2 flex-1 text-[13px] leading-relaxed text-rack-dim">{card.description}</p>
       <div className="mt-3.5 flex flex-wrap gap-1.5 border-t border-white/[0.05] pt-3">
         {card.tags.map((tag) => (
@@ -379,13 +338,13 @@ function TechCard({ card, index }: { card: TechCardData; index: number }) {
           </span>
         ))}
       </div>
-    </article>
+    </motion.article>
   );
 }
 
 function PricingCard({ card, index }: { card: PricingCardData; index: number }) {
   return (
-    <article className="rack-plate group flex flex-col rounded-lg p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber/35">
+    <motion.article variants={fadeUp} className="rack-plate group flex flex-col rounded-lg p-4">
       <div className="flex items-center justify-between">
         <span className="silk flex items-center gap-2 text-[9px]">
           <Led color="amber" />
@@ -395,7 +354,7 @@ function PricingCard({ card, index }: { card: PricingCardData; index: number }) 
       </div>
       <h3 className="mt-3 font-heading text-base font-semibold text-rack-ink">{card.title}</h3>
       <div className="mt-3 flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
-        <span className="font-mono text-2xl font-bold tracking-tight text-amber tabular-nums">{card.price}</span>
+        <span className="font-mono text-2xl font-bold tabular-nums tracking-tight text-amber">{card.price}</span>
         {card.unit && <span className="font-mono text-[10px] text-rack-dim">{card.unit}</span>}
       </div>
       {card.note && (
@@ -411,7 +370,7 @@ function PricingCard({ card, index }: { card: PricingCardData; index: number }) 
           </li>
         ))}
       </ul>
-    </article>
+    </motion.article>
   );
 }
 
@@ -420,6 +379,10 @@ function PricingCard({ card, index }: { card: PricingCardData; index: number }) 
 export default function App() {
   const [showWechat, setShowWechat] = useState(false);
   const [stage, setStage] = useState(0);
+
+  // 顶部阅读进度:useScroll → useSpring,2px 琥珀线
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 300, damping: 30, mass: 1, restDelta: 0.001 });
 
   useEffect(() => {
     // 首屏渲染完成后,借助空闲时间逐个挂载下方板块,把大任务拆成小任务
@@ -456,271 +419,333 @@ export default function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip">
-      {/* 顶部阅读进度条(滚动驱动动画) */}
-      <div className="scroll-progress" aria-hidden="true" />
+    <MotionConfig reducedMotion="user" transition={{ type: "spring", stiffness: 300, damping: 30, mass: 1 }}>
+      <div className="relative min-h-screen overflow-x-clip">
+        <motion.div
+          className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-amber"
+          style={{ scaleX: progress }}
+          aria-hidden="true"
+        />
 
-      {/* 两侧机架导轨(宽屏可见) */}
-      <div className="rack-rail rack-rail-left hidden xl:block" aria-hidden="true" />
-      <div className="rack-rail rack-rail-right hidden xl:block" aria-hidden="true" />
+        {/* 两侧机架导轨(宽屏可见) */}
+        <div className="rack-rail rack-rail-left hidden xl:block" aria-hidden="true" />
+        <div className="rack-rail rack-rail-right hidden xl:block" aria-hidden="true" />
 
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[70] focus:rounded focus:bg-amber focus:px-3 focus:py-1.5 focus:text-sm focus:font-semibold focus:text-black"
-      >
-        跳到主要内容
-      </a>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[70] focus:rounded focus:bg-amber focus:px-3 focus:py-1.5 focus:text-sm focus:font-semibold focus:text-black"
+        >
+          跳到主要内容
+        </a>
 
-      <RackHeader />
+        <RackHeader />
 
-      <main id="main" className="relative z-10 mx-auto w-full max-w-6xl space-y-10 px-3 pt-20 sm:space-y-14 sm:px-6 sm:pt-24">
-        {/* ============ HERO ============ */}
-        <section id="home" aria-label="个人简介" className="scroll-mt-24">
-          <div className="rack-panel relative px-4 pb-6 pt-8 sm:px-8 sm:pb-8 sm:pt-9 lg:px-10">
-            <PanelScrews />
-            <div className="grid items-center gap-8 lg:grid-cols-[1.06fr_0.94fr] lg:gap-10">
-              {/* 左:身份信息 */}
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                  <span className="silk text-amber">LD-2026 / PERSONAL RACK</span>
-                  <span className="silk flex items-center gap-1.5">
-                    <Led color="green" blink />
-                    ON AIR
-                  </span>
-                </div>
+        <main id="main" className="relative z-10 mx-auto w-full max-w-6xl space-y-10 px-3 pt-20 sm:space-y-14 sm:px-6 sm:pt-24">
+          {/* ============ HERO ============ */}
+          <section id="home" aria-label="个人简介" className="scroll-mt-24">
+            <div className="rack-panel relative px-4 pb-6 pt-8 sm:px-8 sm:pb-8 sm:pt-9 lg:px-10">
+              <PanelScrews />
+              <div className="grid items-center gap-8 lg:grid-cols-[1.06fr_0.94fr] lg:gap-10">
+                {/* 左:身份信息 */}
+                <motion.div variants={stagger} initial="hidden" animate="show" className="min-w-0">
+                  <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <span className="silk text-amber">LD-2026 / PERSONAL RACK</span>
+                    <span className="silk flex items-center gap-1.5">
+                      <Led color="green" />
+                      ON AIR
+                    </span>
+                  </motion.div>
 
-                <div className="mt-5 flex items-center gap-4 sm:gap-5">
-                  <div className="crt-glass relative h-24 w-24 shrink-0 p-[3px] sm:h-28 sm:w-28">
+                  <motion.div variants={fadeUp} className="mt-5 flex items-center gap-4 sm:gap-5">
+                    <div className="crt-glass relative h-24 w-24 shrink-0 p-[3px] sm:h-28 sm:w-28">
+                      <img
+                        src={avatarImg}
+                        alt="蛋卷 LILDANGER 的头像"
+                        width={420}
+                        height={420}
+                        fetchPriority="high"
+                        className="h-full w-full rounded-md object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-rack-dim sm:text-[11px]">
+                        Technical Sound Designer
+                        <br />
+                        · Music Producer · Audio Programmer
+                      </p>
+                      <p className="mt-1.5 font-heading text-base font-semibold tracking-wide text-rack-ink sm:text-lg">
+                        技术声音设计师兼音乐人
+                      </p>
+                    </div>
+                  </motion.div>
+
+                  <motion.h1
+                    variants={fadeUp}
+                    className="mt-5 font-heading text-6xl font-bold leading-[0.95] tracking-tight text-rack-ink sm:text-7xl lg:text-[5.5rem]"
+                  >
+                    蛋卷
+                  </motion.h1>
+                  <motion.p variants={fadeUp} className="mt-1.5 font-mono text-sm font-medium tracking-[0.46em] text-amber sm:text-base">
+                    LILDANGER
+                  </motion.p>
+
+                  {/* 身份轮播屏 */}
+                  <motion.div variants={fadeUp} className="crt-glass mt-5 flex min-h-[46px] items-center gap-2.5 px-3.5 py-2.5">
+                    <span aria-hidden="true" className="font-mono text-sm text-amber">
+                      &gt;
+                    </span>
+                    <RoleTicker
+                      roles={ROLES}
+                      className="font-mono text-[13px] font-medium leading-snug text-amber-hi sm:text-[15px]"
+                    />
+                  </motion.div>
+
+                  <motion.p variants={fadeUp} className="mt-5 text-sm leading-relaxed text-rack-dim sm:text-[15px]">
+                    技术声音设计师兼音乐人,自幼写下第一行代码,与律动共振十余年。《边境开拓者》音频负责人,目前是《边境开拓者 2》的游戏开发者,正在开发二代中。
+                    <span className="text-rack-ink">
+                      {" "}
+                      在数字世界是 Audio Programmer 与全栈开发者;在声音世界是全网 2 亿+ 播放量的独立音乐人、混音师与游戏音频总监。
+                    </span>
+                  </motion.p>
+
+                  <motion.ul variants={fadeUp} className="mt-4 flex flex-wrap gap-1.5" aria-label="技能标签">
+                    {SKILL_TAGS.map((tag) => (
+                      <li
+                        key={tag}
+                        className="flex items-center gap-1.5 rounded-md border border-white/[0.07] bg-black/30 px-2.5 py-1.5 font-mono text-[10px] tracking-[0.08em] text-rack-dim transition-colors hover:border-amber/40 hover:text-amber-hi"
+                      >
+                        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber/70" />
+                        {tag}
+                      </li>
+                    ))}
+                  </motion.ul>
+
+                  <motion.dl variants={fadeUp} className="mt-6 grid grid-cols-3 gap-2 sm:gap-3" aria-label="关键数据">
+                    {STATS.map((stat) => (
+                      <div key={stat.label} className="rack-plate flex flex-col-reverse px-2.5 py-2.5 sm:px-3">
+                        <dt className="mt-1 font-mono text-[10px] tracking-[0.06em] text-rack-dim">{stat.label}</dt>
+                        <dd className="font-mono text-xl font-bold tabular-nums text-amber sm:text-2xl">
+                          <CountUp to={stat.to} decimals={stat.decimals} suffix={stat.suffix} />
+                        </dd>
+                      </div>
+                    ))}
+                  </motion.dl>
+                </motion.div>
+
+                {/* 右:大头照铭牌 */}
+                <motion.aside
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.15 }}
+                  className="rack-plate relative w-full p-3.5 sm:p-4"
+                >
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <span className="silk">
+                      <span className="text-amber">LD-PORTRAIT</span> · 2026
+                    </span>
+                    <span className="silk flex items-center gap-2 text-[9px]">
+                      <Led color="green" />
+                      ON AIR
+                    </span>
+                  </div>
+                  <div className="overflow-hidden rounded-md border border-white/[0.06] bg-black/40">
                     <img
-                      src={avatarImg}
-                      alt="蛋卷 LILDANGER 的头像"
-                      width={420}
-                      height={420}
+                      src={portraitImg}
+                      alt="蛋卷 LILDANGER 的肖像"
+                      width={450}
+                      height={553}
                       fetchPriority="high"
-                      className="h-full w-full rounded-md object-cover"
+                      className="aspect-[4/5] w-full object-cover"
                     />
                   </div>
-                  <div className="min-w-0">
-                    <p className="font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-rack-dim sm:text-[11px]">
-                      Technical Sound Designer
-                      <br />
-                      · Music Producer · Audio Programmer
-                    </p>
-                    <p className="mt-1.5 font-heading text-base font-semibold tracking-wide text-rack-ink sm:text-lg">
-                      技术声音设计师兼音乐人
-                    </p>
+                  <div className="mt-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-rack-dim">
+                    <span>蛋卷 · LILDANGER</span>
+                    <span className="text-amber">AUDIO / CODE</span>
                   </div>
-                </div>
+                </motion.aside>
+              </div>
+            </div>
 
-                <h1 className="text-metal mt-5 font-heading text-6xl font-bold leading-[0.95] tracking-tight sm:text-7xl lg:text-[5.5rem]">
-                  蛋卷
-                </h1>
-                <p className="mt-1.5 font-mono text-sm font-medium tracking-[0.46em] text-amber sm:text-base">
-                  LILDANGER
-                </p>
+            <div className="mt-4 flex justify-center">
+              <a
+                href="#works"
+                className="hint-bob flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-rack-dim transition-colors hover:text-amber"
+              >
+                Scroll · 向下探索
+                <span aria-hidden="true">▼</span>
+              </a>
+            </div>
+          </section>
 
-                {/* 身份轮播屏 */}
-                <div className="crt-glass mt-5 flex min-h-[46px] items-center gap-2.5 px-3.5 py-2.5">
-                  <span aria-hidden="true" className="font-mono text-sm text-amber">
-                    &gt;
-                  </span>
-                  <DecodeText
-                    texts={ROLES}
-                    className="font-mono text-[13px] font-medium leading-snug text-amber-hi sm:text-[15px]"
-                  />
-                  <span aria-hidden="true" className="caret-blink h-4 w-[7px] shrink-0 bg-amber" />
-                </div>
-
-                <p className="mt-5 text-sm leading-relaxed text-rack-dim sm:text-[15px]">
-                  技术声音设计师兼音乐人,自幼写下第一行代码,与律动共振十余年。《边境开拓者》音频负责人,目前是《边境开拓者 2》的游戏开发者,正在开发二代中。
-                  <span className="text-rack-ink">
-                    {" "}
-                    在数字世界是 Audio Programmer 与全栈开发者;在声音世界是全网 2 亿+ 播放量的独立音乐人、混音师与游戏音频总监。
-                  </span>
-                </p>
-
-                <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="技能标签">
-                  {SKILL_TAGS.map((tag) => (
-                    <li
-                      key={tag}
-                      className="flex items-center gap-1.5 rounded-md border border-white/[0.07] bg-black/30 px-2.5 py-1.5 font-mono text-[10px] tracking-[0.08em] text-rack-dim transition-colors hover:border-amber/40 hover:text-amber-hi"
-                    >
-                      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber/70" />
-                      {tag}
-                    </li>
+          {/* ============ WORKS ============ */}
+          {stage >= 1 && (
+            <RackPanel
+              id="works"
+              code="M-01"
+              label="WORKS & CREATIONS"
+              title="核心作品与平台"
+              description="主要发布平台、独立网站及音乐作品。点击任意模块跳转。"
+              status="MODULES ONLINE"
+            >
+              <div className="mod-grid">
+                <motion.div
+                  className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                  variants={stagger}
+                  initial="hidden"
+                  whileInView="show"
+                  viewport={VIEWPORT_ONCE}
+                >
+                  {PROJECTS.map((project, index) => (
+                    <WorkCard key={project.title} project={project} index={index} />
                   ))}
-                </ul>
+                </motion.div>
+              </div>
+            </RackPanel>
+          )}
 
-                <dl className="mt-6 grid grid-cols-3 gap-2 sm:gap-3" aria-label="关键数据">
-                  {STATS.map((stat) => (
-                    <div key={stat.label} className="rack-plate flex flex-col-reverse px-2.5 py-2.5 sm:px-3">
-                      <dt className="mt-1 font-mono text-[10px] tracking-[0.06em] text-rack-dim">{stat.label}</dt>
-                      <dd className="font-mono text-xl font-bold tabular-nums text-amber sm:text-2xl">
-                        <CountUp to={stat.to} decimals={stat.decimals} suffix={stat.suffix} />
-                      </dd>
+          {/* ============ TECH ============ */}
+          {stage >= 2 && (
+            <RackPanel
+              id="tech"
+              code="M-02"
+              label="AUDIO TECH & DOMAIN KNOWLEDGE"
+              title="音频技术与专业研究领域"
+              description="自幼编程,拥有 10+ 年制作经验,涵盖软件、算法、硬核声学及硬件仿真等前沿领域。"
+              status="SIGNAL LOCKED"
+            >
+              <motion.div
+                className="grid gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3"
+                variants={stagger}
+                initial="hidden"
+                whileInView="show"
+                viewport={VIEWPORT_ONCE}
+              >
+                {TECH_CARDS.map((card, index) => (
+                  <TechCard key={card.title} card={card} index={index} />
+                ))}
+              </motion.div>
+
+              <div className="marquee mt-8 overflow-hidden border-y border-white/[0.06] bg-black/25 py-3 sm:mt-10">
+                <p className="sr-only">技术栈:{TECH_STACK.join("、")}</p>
+                <div className="marquee-track" aria-hidden="true">
+                  {[0, 1].map((copy) => (
+                    <div
+                      key={copy}
+                      className="flex shrink-0 items-center gap-6 pr-6 font-mono text-[11px] uppercase tracking-[0.24em] text-rack-dim"
+                    >
+                      {TECH_STACK.map((name) => (
+                        <span key={name} className="flex items-center gap-6 whitespace-nowrap">
+                          {name}
+                          <span className="text-amber/70">◆</span>
+                        </span>
+                      ))}
                     </div>
                   ))}
-                </dl>
-              </div>
-
-              {/* 右:Web Audio 合成器 */}
-              <SynthModule />
-            </div>
-          </div>
-
-          <div className="mt-4 flex justify-center">
-            <a
-              href="#works"
-              className="hint-bob flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-rack-dim transition-colors hover:text-amber"
-            >
-              Scroll · 向下探索
-              <span aria-hidden="true">▼</span>
-            </a>
-          </div>
-        </section>
-
-        {/* ============ WORKS ============ */}
-        {stage >= 1 && (
-        <RackPanel
-          id="works"
-          code="M-01"
-          label="WORKS & CREATIONS"
-          title="核心作品与平台"
-          description="主要发布平台、独立网站及音乐作品。点击任意模块跳转。"
-          status="MODULES ONLINE"
-        >
-          <div className="mod-grid grid gap-3.5 sm:grid-cols-2 sm:gap-4">
-            {PROJECTS.map((project, index) => (
-              <WorkCard key={project.title} project={project} index={index} />
-            ))}
-          </div>
-        </RackPanel>
-        )}
-
-        {/* ============ TECH ============ */}
-        {stage >= 2 && (
-        <RackPanel
-          id="tech"
-          code="M-02"
-          label="AUDIO TECH & DOMAIN KNOWLEDGE"
-          title="音频技术与专业研究领域"
-          description="自幼编程,拥有 10+ 年制作经验,涵盖软件、算法、硬核声学及硬件仿真等前沿领域。"
-          status="SIGNAL LOCKED"
-        >
-          <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-            {TECH_CARDS.map((card, index) => (
-              <TechCard key={card.title} card={card} index={index} />
-            ))}
-          </div>
-
-          <div className="marquee mt-8 overflow-hidden border-y border-white/[0.06] bg-black/25 py-3 sm:mt-10">
-            <p className="sr-only">技术栈:{TECH_STACK.join("、")}</p>
-            <div className="marquee-track" aria-hidden="true">
-              {[0, 1].map((copy) => (
-                <div
-                  key={copy}
-                  className="flex shrink-0 items-center gap-6 pr-6 font-mono text-[11px] uppercase tracking-[0.24em] text-rack-dim"
-                >
-                  {TECH_STACK.map((name) => (
-                    <span key={name} className="flex items-center gap-6 whitespace-nowrap">
-                      {name}
-                      <span className="text-amber/70">◆</span>
-                    </span>
-                  ))}
                 </div>
-              ))}
-            </div>
-          </div>
-        </RackPanel>
-        )}
+              </div>
+            </RackPanel>
+          )}
 
-        {/* ============ RATES ============ */}
-        {stage >= 3 && (
-        <RackPanel
-          id="rates"
-          code="M-03"
-          label="PATCH BAY · SERVICES & RATES"
-          title="业务合作与报价"
-          description="编曲、混音、声音设计与全栈开发,按需组合。"
-          status="ACCEPTING PATCHES"
-        >
-          <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-            {PRICING_CARDS.map((card, index) => (
-              <PricingCard key={card.title} card={card} index={index} />
-            ))}
-          </div>
-        </RackPanel>
-        )}
-
-        {/* ============ CONTACT ============ */}
-        {stage >= 4 && (
-        <RackPanel
-          id="contact"
-          code="M-04"
-          label="OUTPUT · GET IN TOUCH"
-          title="欢迎技术交流与业务合作"
-          status="OPEN CHANNELS"
-        >
-          <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-            <p className="text-sm leading-relaxed text-rack-dim">
-              如果您在混音、母带、编曲、声学、DAW 使用,或者在音频算法、模拟电路仿真等方向有探讨意向,或者寻求游戏音乐音效外包合作,欢迎随时通过以下方式与我取得联系。
-            </p>
-
-            <div className="mt-6 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
-              <button
-                type="button"
-                className="btn-metal btn-wechat h-12 px-4 text-sm font-semibold"
-                onClick={() => setShowWechat(true)}
+          {/* ============ RATES ============ */}
+          {stage >= 3 && (
+            <RackPanel
+              id="rates"
+              code="M-03"
+              label="PATCH BAY · SERVICES & RATES"
+              title="业务合作与报价"
+              description="编曲、混音、声音设计与全栈开发,按需组合。"
+              status="ACCEPTING PATCHES"
+            >
+              <motion.div
+                className="grid gap-3.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4"
+                variants={stagger}
+                initial="hidden"
+                whileInView="show"
+                viewport={VIEWPORT_ONCE}
               >
-                <WechatIcon className="h-[18px] w-[18px]" />
-                WeChat 微信
-              </button>
-              <a
-                className="btn-metal btn-amber h-12 px-4 text-sm font-semibold"
-                href="mailto:danger0498009@gmail.com"
-              >
-                <Mail className="h-[18px] w-[18px]" aria-hidden="true" />
-                E-Mail
-              </a>
-              <a
-                className="btn-metal h-12 px-4 text-sm font-semibold"
-                href="https://github.com/lildanger"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <GithubIcon className="h-[18px] w-[18px]" />
-                GitHub
-              </a>
+                {PRICING_CARDS.map((card, index) => (
+                  <PricingCard key={card.title} card={card} index={index} />
+                ))}
+              </motion.div>
+            </RackPanel>
+          )}
+
+          {/* ============ CONTACT ============ */}
+          {stage >= 4 && (
+            <RackPanel
+              id="contact"
+              code="M-04"
+              label="OUTPUT · GET IN TOUCH"
+              title="欢迎技术交流与业务合作"
+              status="OPEN CHANNELS"
+            >
+              <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
+                <p className="text-sm leading-relaxed text-rack-dim">
+                  如果您在混音、母带、编曲、声学、DAW 使用,或者在音频算法、模拟电路仿真等方向有探讨意向,或者寻求游戏音乐音效外包合作,欢迎随时通过以下方式与我取得联系。
+                </p>
+
+                <div className="mt-6 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
+                  <motion.button
+                    type="button"
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="btn-metal btn-wechat h-12 px-4 text-sm font-semibold"
+                    onClick={() => setShowWechat(true)}
+                  >
+                    <WechatIcon className="h-[18px] w-[18px]" />
+                    WeChat 微信
+                  </motion.button>
+                  <motion.a
+                    className="btn-metal btn-amber h-12 px-4 text-sm font-semibold"
+                    href="mailto:danger0498009@gmail.com"
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.97 }}
+                  >
+                    <Mail className="h-[18px] w-[18px]" aria-hidden="true" />
+                    E-Mail
+                  </motion.a>
+                  <motion.a
+                    className="btn-metal h-12 px-4 text-sm font-semibold"
+                    href="https://github.com/lildanger"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.97 }}
+                  >
+                    <GithubIcon className="h-[18px] w-[18px]" />
+                    GitHub
+                  </motion.a>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[10px] tracking-[0.14em] text-rack-dim">
+                  <span className="flex items-center gap-1.5">
+                    <Led color="green" />
+                    AVAILABLE FOR PROJECTS
+                  </span>
+                  <span className="hidden text-rack-dim/40 sm:inline">│</span>
+                  <span>danger0498009@gmail.com</span>
+                </div>
+              </div>
+            </RackPanel>
+          )}
+
+          {/* ============ FOOTER ============ */}
+          <footer className="relative pb-12">
+            <div className="rack-panel px-6 py-6 text-center">
+              <PanelScrews />
+              <p className="font-heading text-sm font-semibold tracking-[0.3em] text-rack-ink">LILDANGER</p>
+              <p className="mt-1.5 font-mono text-[10px] tracking-[0.2em] text-rack-dim">
+                © {YEAR} LILDANGER · 一念即是极乐
+              </p>
+              <p className="mt-2.5 font-mono text-[9px] uppercase tracking-[0.18em] text-rack-dim/60">
+                React 19 · Vite 8 · Tailwind v4 · Motion · Cloudflare Workers
+              </p>
             </div>
+          </footer>
+        </main>
 
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[10px] tracking-[0.14em] text-rack-dim">
-              <span className="flex items-center gap-1.5">
-                <Led color="green" blink />
-                AVAILABLE FOR PROJECTS
-              </span>
-              <span className="hidden text-rack-dim/40 sm:inline">│</span>
-              <span>danger0498009@gmail.com</span>
-            </div>
-          </div>
-        </RackPanel>
-        )}
-
-        {/* ============ FOOTER ============ */}
-        <footer className="cv-auto relative pb-12">
-          <div className="rack-panel px-6 py-6 text-center">
-            <PanelScrews />
-            <p className="font-heading text-sm font-semibold tracking-[0.3em] text-rack-ink">LILDANGER</p>
-            <p className="mt-1.5 font-mono text-[10px] tracking-[0.2em] text-rack-dim">
-              © {YEAR} LILDANGER · 一念即是极乐
-            </p>
-            <p className="mt-2.5 font-mono text-[9px] uppercase tracking-[0.18em] text-rack-dim/60">
-              React 19 · Vite 8 · Tailwind v4 · Web Audio API · Canvas 2D · Scroll-driven CSS
-            </p>
-          </div>
-        </footer>
-      </main>
-
-      {showWechat && <WechatDialog onClose={() => setShowWechat(false)} />}
-    </div>
+        {showWechat && <WechatDialog onClose={() => setShowWechat(false)} />}
+      </div>
+    </MotionConfig>
   );
 }
