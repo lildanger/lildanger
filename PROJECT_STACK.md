@@ -10,7 +10,7 @@
 ### 1. 前端框架与语言
 - **React 19.3** — 并发特性 + React 19 原生支持 `popover` 等新属性
 - **TypeScript 7.1** — 严格类型;TS 7 已移除 `baseUrl`,`paths` 直接用相对路径
-- **Vite 8.4** — 构建与开发服务器(`base: "/lildanger/"`)
+- **Vite 8.4** — 构建与开发服务器(`base: "/"`,站点部署在根路径 `bro.bajibaji.party`)
 
 ### 2. 样式与现代 CSS
 - **Tailwind CSS 4.3** (`@tailwindcss/postcss`) — 通过 `@theme` 定义字体与品牌色
@@ -38,7 +38,7 @@
 ### 5. 质量保证与部署
 - **Oxlint 1.100** — 0 警告
 - **Lighthouse 移动端**:Performance / Accessibility / Best Practices / SEO **四项 100**
-- **gh-pages 6.3** — `npm run deploy` 发布到 GitHub Pages
+- **Cloudflare Workers(静态资源)+ Wrangler 4.177** — `wrangler.jsonc` 指向 `dist/`,自定义域名 `bro.bajibaji.party`;`npm run deploy` 一条命令构建并发布
 
 ---
 
@@ -49,7 +49,9 @@ lildanger/
 ├── docs/
 │   └── project-goals.md          # 可测量的项目目标与基线/现状
 ├── public/
-│   └── favicon.svg
+│   ├── favicon.svg
+│   ├── robots.txt                 # 允许抓取 + sitemap 地址
+│   └── sitemap.xml                # 站点地图
 ├── src/
 │   ├── assets/
 │   │   ├── avatar.webp           # 方形大头照(首屏头像)
@@ -74,8 +76,11 @@ lildanger/
 │   ├── index.css                 # Tailwind v4 主题 + 机架风样式 + @font-face
 │   └── main.tsx
 ├── index.html                    # CSP / SEO meta(已收紧为纯 self)
+├── wrangler.jsonc                # Cloudflare Workers 配置(静态资源 + 自定义域名)
+├── .node-version                 # 固定 Node 22(Cloudflare 构建环境)
 ├── package.json
 ├── tsconfig*.json
+├── scripts/subset-fonts.py       # 中文字体子集生成脚本
 └── vite.config.ts
 ```
 
@@ -99,8 +104,15 @@ npm run dev        # 本地热更新开发
 npm run build      # tsc -b 类型检查 + Vite 生产构建 (dist/)
 npm run lint       # oxlint
 npm run preview    # 本地预览生产包
-npm run deploy     # 构建并发布到 gh-pages
+npm run deploy     # 构建并通过 wrangler 发布到 Cloudflare Workers(bro.bajibaji.party)
 ```
+
+### 部署(Cloudflare Workers)
+
+- 配置文件 `wrangler.jsonc`:`assets.directory = ./dist`,`not_found_handling = single-page-application`,路由 `bro.bajibaji.party`(`custom_domain: true`,域名需托管在同一 Cloudflare 账号)。
+- Cloudflare 控制台(Workers 构建)填写:**构建命令** `npm run build`、**部署命令** `npx wrangler deploy`(或仓库脚本 `npm run deploy`);Node 版本由 `.node-version`(22)指定。
+- 本地手动发布:`npx wrangler login` 后 `npm run deploy`。
+- GitHub Pages 已停用(原 `gh-pages` 分支与 workflow 不再使用)。
 
 ### 中文字体子集重生成(新增中文文案后)
 

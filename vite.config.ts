@@ -5,7 +5,8 @@ import path from 'path'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  base: "/lildanger/",
+  // 部署在 Cloudflare Workers 自定义域名根路径 (bro.bajibaji.party)
+  base: "/",
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),
