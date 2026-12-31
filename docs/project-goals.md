@@ -81,3 +81,53 @@
 - 2027-01-01（细砂铝版回退）：按老板选型试做「阳极氧化细砂铝」（细砂颗粒 PNG + 倒角光照），被判「这个质感很塑料，不行的，拒绝」，已回退到 3ad0c17 的状态；否决项写入 design-principles.md 的 X6。颗粒 / 砂面 / 拉丝类面板纹理全部禁用；当前线上为干净的深色机架风（纯哑光渐变 + 1px 边）。
 - 2027-01-01（气质重做）：在老板「这些方向都不对」之后换思路——不再做材质贴图，改从字体与配色下手：中文标题改用宋体（Noto Serif SC 600，实例化子集 131KB，`npm run fonts` 已支持双字体），主色从中性棕黑+芥末黄 → 中性炭黑 #0b0c0e + 信号橙 #ff6a1a（TE 橙），强调色只落在编号/状态点/数字/当前导航。移动端 Lighthouse:99/100/100/100。
 - 2027-01-01（气质版回退 · 终版否决）：宋体标题 + 中性炭黑 + 信号橙（提交 b0a6649）被老板否决——「这一版也很差还不如原版」「我也不要这个，杜绝第二次出现这种设计语言」。已整版回退到原版视觉（Noto Sans SC 标题 + 琥珀 #ffb224）；删除 Noto Serif SC 字体与 `scripts/subset-fonts.py` 的宋体支持；该套设计语言写入 [docs/design-principles.md](design-principles.md) 禁止项 X7，并同步修订 P6（字体与主色定死，不得以换字体/换主色提升高级感）。头像大图顺序轮换 + 自动退出功能保留。
+
+## 新立项（2027-01-01）：视觉飞跃 —— 真实光照 3D 机架（WebGL · Three.js + React Three Fiber）
+
+> 老板指示：「寻找视觉真正优秀的技术栈实现视觉飞跃提升，不管你用什么方式，你去调研也好什么也罢，总之我要最好的。」
+
+### 调研结论（2026–2027 获奖站）
+
+- Awwwards 近 31 个 Site of the Day 中 22 个带 WebGL/3D 标签；2025 SOTY 30 个提名站技术栈统计：GSAP 21 / Lenis 18 / Three.js 18 / Howler.js 7。
+- Three.js `WebGLRenderer` 仍是主流；WebGPU + TSL 已进生产但属少数，Three 官方仍标 experimental（不支持 ShaderMaterial / EffectComposer）→ 现在选 WebGLRenderer，TSL / WebGPU 列为观察项。
+- React 生态：产品与作品集站首选 React Three Fiber；极重的定制站用原生 Three.js。
+- 获奖站通用手法：一个主 3D 物体 + 真实材质光照、滚动驱动相机 / 场景、自定义 GLSL（色散、暗角、FBM、半调、抖动）、「静止时也在动」、超大字号 + 单一强调色、按 60fps（中端机、4× CPU 降速）验收性能。
+- Codrops 「Sketching the Impossible」 案例：React 19 + R3F 9 + Three 0.182；只同时挂载 3 段场景、去掉无用的实时阴影、`gl.compileAsync()` 预编译 shader、按 deviceMemory / hardwareConcurrency 分级降级、`PerformanceMonitor` 运行时降帧。
+
+### 推荐技术栈（待老板批准）
+
+| 层 | 选型 | 版本（npm 最新，2027-01-01 查询） | 作用 |
+|---|---|---|---|
+| 实时 3D 渲染 | three | 0.188.0 | WebGLRenderer、PBR 材质、几何、光照 |
+| React 绑定 | @react-three/fiber | 9.8.2 | React 19 下的声明式 Three 场景 |
+| 工具集 | @react-three/drei | 10.7.9 | Environment 环境反射、PerformanceMonitor |
+| 后期（可选） | @react-three/postprocessing | 3.2.4 | 克制的暗角 / 色调，不做霓虹发光 |
+| 自定义 GLSL | 自写 shader | — | 面板上的琥珀结构光、滚动驱动光带 |
+| DOM 动效 | motion（已有） | 15.1.0 | 继续负责版式与 UI 动效 |
+
+不采用：WebGPU / TSL（实验性）、GSAP / Lenis（X5 已禁）、Spline Runtime（黑盒、体积大）、Lottie（线性动画，不适合主视觉）、Rive（需要交互式矢量小件时再评估）。
+
+### 建议的视觉概念：「真实光照的 3D 机架 Hero」
+
+- 真实 PBR 金属材质 + 环境光照 + 倒角几何渲染机架面板——不是噪点 / 拉丝贴图（不违反 X1 / X6，符合 P3「质感来自光照与结构」）。
+- 自定义 GLSL：琥珀信号灯在哑光金属上的真实反射、随滚动的扫光；克制、无泛光溢出（符合 P2）。
+- 相机随滚动 / 鼠标轻微视差，用 Motion 的 `useScroll` 驱动，不引入新滚动库。
+- 不支持 WebGL / 低端设备 / `prefers-reduced-motion` → 自动回退到当前静态 Hero（现有版本零损失）。
+
+### 指标（可测量）
+
+| 指标 | 基线 | 目标值 | 测量方式 |
+|---|---|---|---|
+| 视觉质感评分（老板 1–5） | 待测（原版未打分） | ≥ 4.5 | 老板双端打分 |
+| 3D 场景帧率（桌面 1440×900，中端 GPU） | 无 3D | ≥ 55 fps | Chrome Performance / rAF 计数 |
+| 移动端 Lighthouse Performance | 99（2027-01-01） | ≥ 90（护栏） | Lighthouse 移动模拟 |
+| 首屏 LCP | 1.6s | ≤ 2.5s（护栏） | Lighthouse |
+| 3D 运行时体积 | 0 | 动态 import，gzip ≤ 200KB，不阻塞首屏 | 构建产物 + Network |
+| 降级覆盖率 | — | 100%：无 WebGL / 低端 / 减少动效 → 静态版 | 手动 + 代码检查 |
+| 自定义 shader 数 | 0 | ≥ 1 | 代码 |
+
+### 与设计原则的冲突（需老板裁决）
+
+- X5 / P4 写的是「不引入多库、动效只留 Motion」。Three.js + R3F 是 3D 渲染层，不是动效库；GSAP / Lenis 仍然不用。→ 建议把 X5 修订为：「动效驱动只用 Motion；实时 3D 渲染允许 three + @react-three/fiber + drei（+ postprocessing）」。
+- X4 砍过「展示型互动模块」（合成器）。→ 3D 只做 1 个 Hero 场景，不做整站 3D 世界 / 小游戏 / 可交互设备。
+- 2027-01-01（视觉飞跃立项调研）：老板要求「寻找视觉真正优秀的技术栈实现视觉飞跃提升，不管用什么方式，我要最好的」。调研 2026 获奖站后推荐 Three.js 0.188 + React Three Fiber 9.8 + drei 10.7 + 自定义 GLSL（WebGLRenderer，不用 WebGPU）做「真实光照的 3D 机架 Hero」，Motion 继续管 DOM 动效；指标与护栏见上方新立项章节。与 X5 / P4「只留 Motion」冲突，待老板裁决是否修订 X5。
