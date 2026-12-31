@@ -62,7 +62,7 @@ lildanger/
 ├── src/
 │   ├── assets/
 │   │   ├── avatar.webp            # 方形大头照(首屏头像)
-│   │   ├── portrait.webp          # 竖版肖像(点小头像弹出的大图)
+│   │   ├── photos/                # 3 张写真(点小头像弹出的大图,随机显示)
 │   │   ├── wechat.png             # 微信二维码(弹窗打开时才加载)
 │   │   ├── works/                 # 6 个作品卡片的封面截图(16:10 WebP)
 │   │   └── fonts/                 # 自托管字体

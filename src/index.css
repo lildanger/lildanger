@@ -335,6 +335,12 @@ body {
 .rack-dialog.photo-dialog {
   max-width: min(92vw, 440px);
 }
+/* 大图弹窗的进出场交给 Motion 做,关掉 CSS @starting-style 的那套 */
+.rack-dialog.photo-dialog[open] {
+  transition: none;
+  opacity: 1;
+  transform: none;
+}
 .rack-dialog[open] {
   opacity: 1;
   transform: translateY(0) scale(1);
