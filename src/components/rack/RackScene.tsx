@@ -1,10 +1,12 @@
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import type { MotionValue } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { Led } from "./Led";
+
+const RACK_MODEL_URL = "/models/rack-unit.glb";
 
 type RackSceneProps = {
   /** 页面滚动进度(0–1),用来驱动机架随滚动翻转、下移 */
@@ -13,8 +15,8 @@ type RackSceneProps = {
 
 /**
  * Hero 右侧的「真实光照 3D 机架」:
- * 一块用 PBR 金属材质 + 环境光照渲染的机架面板(纯程序化几何,无外部模型/贴图),
- * 一盏游走的琥珀点光源在哑光金属上扫出真实反射。桌面端才启用,其余设备回退静态版。
+ * 面板模型由 Blender 5.3 建模导出(scripts/blender/build_rack.py → public/models/rack-unit.glb),
+ * 这里用 PBR 金属材质 + 程序化环境反射 + 游走琥珀点光源呈现。桌面端才启用,其余设备回退静态版。
  */
 export default function RackScene({ progress }: RackSceneProps) {
   const [dpr, setDpr] = useState(1.5);
@@ -63,20 +65,65 @@ function SceneContent({
 }) {
   return (
     <>
-      <ambientLight intensity={0.18} />
-      <directionalLight position={[4, 5, 6]} intensity={1.6} color="#fff2dd" />
-      <directionalLight position={[-5, -2, 4]} intensity={0.5} color="#9db4ff" />
+      <ambientLight intensity={0.16} />
+      <directionalLight position={[4, 5, 6]} intensity={1.5} color="#fff2dd" />
+      <directionalLight position={[-5, -2, 4]} intensity={0.45} color="#9db4ff" />
       <SweepLight />
 
-      {/* 程序化环境反射:现场用四块发光板烘一张环境贴图,不加载外部 HDR 文件(CSP 纯 self) */}
+      {/* 程序化环境反射:现场用发光板烘一张环境贴图,不加载外部 HDR 文件(CSP 纯 self) */}
       <StudioEnvironment onReady={onEnv} />
 
-      <Rig progress={progress}>{envMap && <RackUnit envMap={envMap} />}</Rig>
+      <Rig progress={progress}>{envMap && <RackModel envMap={envMap} />}</Rig>
     </>
   );
 }
 
-/** 4 盏 Lightformer 的等价物:PMREM 烘一张演播室环境贴图给 PBR 金属反射 */
+/** Blender 导出的 GLB 机架面板:接上环境反射,并让旋钮缓慢摆动 */
+function RackModel({ envMap }: { envMap: THREE.Texture }) {
+  const gltf = useLoader(GLTFLoader, RACK_MODEL_URL);
+
+  const root = useMemo(() => {
+    const scene = gltf.scene.clone(true);
+    scene.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!(mesh as { isMesh?: boolean }).isMesh) return;
+      const mat = mesh.material as THREE.Material | THREE.Material[];
+      const list = Array.isArray(mat) ? mat : [mat];
+      for (const m of list) {
+        const std = m as THREE.MeshStandardMaterial;
+        if (!(std as { isMeshStandardMaterial?: boolean }).isMeshStandardMaterial) continue;
+        // 屏幕:换成不受光照影响的 Basic 材质,避免点光在屏上打出一坨反光
+        if (std.name === "screen") {
+          const tex = std.emissiveMap ?? std.map;
+          mesh.material = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+          continue;
+        }
+        std.envMap = envMap;
+        std.envMapIntensity = 1.6;
+        // 发光件(LED / 旋钮指示条)不走 ACES 色调映射,保持饱和的琥珀色
+        if (std.name === "amber_emit" || std.name === "green_emit") {
+          std.toneMapped = false;
+          std.emissiveIntensity = 1.0;
+        }
+        std.needsUpdate = true;
+      }
+    });
+    return scene;
+  }, [gltf, envMap]);
+
+  const knobRef = useRef<THREE.Object3D | null>(null);
+  useEffect(() => {
+    knobRef.current = root.getObjectByName("Knob") ?? null;
+  }, [root]);
+
+  useFrame(({ clock }) => {
+    if (knobRef.current) knobRef.current.rotation.z = Math.sin(clock.elapsedTime * 0.5) * 0.5;
+  });
+
+  return <primitive object={root} />;
+}
+
+/** PMREM 烘一张演播室环境贴图给 PBR 金属反射(五块发光板) */
 function StudioEnvironment({ onReady }: { onReady: (tex: THREE.Texture | null) => void }) {
   const gl = useThree((s) => s.gl);
 
@@ -106,10 +153,10 @@ function StudioEnvironment({ onReady }: { onReady: (tex: THREE.Texture | null) =
     };
 
     slab("#fff3e0", 5, [0, 4, 3], [Math.PI / 2, 0, 0], [8, 2, 1]); // 顶部柔光箱
-    slab("#b8c7ff", 2.4, [-5, 1, 2], [0, Math.PI / 2, 0], [4, 5, 1]); // 左侧冷光
+    slab("#d9dce2", 1.1, [-5, 1, 2], [0, Math.PI / 2, 0], [4, 5, 1]); // 左侧中性冷光
     slab("#ffd2a1", 1.4, [5, -1, 2], [0, -Math.PI / 2, 0], [4, 4, 1]); // 右侧暖光
     slab("#20180f", 0.4, [0, -4, 2], [-Math.PI / 2, 0, 0], [8, 2, 1]); // 底部压暗
-    slab("#fff0dc", 1.8, [0, 1.2, 6], [0, Math.PI, 0], [7, 3, 1]); // 正前上方大柔光:正面板扫出渐变高光
+    slab("#fff0dc", 2.6, [0, 1.2, 6], [0, Math.PI, 0], [7, 3, 1]); // 正前上方大柔光:正面板扫出渐变高光
 
     const target = pmrem.fromScene(envScene, 0.04);
     onReady(target.texture);
@@ -149,9 +196,9 @@ function SweepLight() {
     const t = clock.elapsedTime;
     if (!light.current) return;
     light.current.position.set(Math.sin(t * 0.55) * 1.5, Math.cos(t * 0.4) * 0.5 + 0.2, 0.9);
-    light.current.intensity = 5 + Math.sin(t * 1.8) * 1.2;
+    light.current.intensity = 3.2 + Math.sin(t * 1.8) * 0.7;
   });
-  return <pointLight ref={light} color="#ffb224" intensity={5} distance={5} decay={2} />;
+  return <pointLight ref={light} color="#ffb224" intensity={3.2} distance={4.5} decay={2} />;
 }
 
 /** 鼠标视差 + 滚动驱动的翻转,统一用 damp 平滑跟手 */
@@ -181,186 +228,4 @@ function Rig({ progress, children }: { progress?: MotionValue<number>; children:
   });
 
   return <group ref={group}>{children}</group>;
-}
-
-/* ---------- 用 Canvas 2D 现画的丝印 / 屏幕贴图(无外部资源) ---------- */
-
-function useSilkTexture(text: string) {
-  return useMemo(() => {
-    const c = document.createElement("canvas");
-    c.width = 1024;
-    c.height = 160;
-    const ctx = c.getContext("2d");
-    if (ctx) {
-      ctx.clearRect(0, 0, c.width, c.height);
-      ctx.fillStyle = "rgba(233, 228, 214, 0.82)";
-      ctx.font = '600 88px "Geist Mono", ui-monospace, monospace';
-      ctx.textBaseline = "middle";
-      ctx.fillText(text, 8, 86);
-    }
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 8;
-    return tex;
-  }, [text]);
-}
-
-function useScreenTexture() {
-  return useMemo(() => {
-    const c = document.createElement("canvas");
-    c.width = 512;
-    c.height = 256;
-    const ctx = c.getContext("2d");
-    if (ctx) {
-      ctx.fillStyle = "#050607";
-      ctx.fillRect(0, 0, 512, 256);
-      ctx.strokeStyle = "rgba(255, 178, 36, 0.1)";
-      ctx.lineWidth = 1;
-      for (let x = 28; x <= 484; x += 32) {
-        ctx.beginPath();
-        ctx.moveTo(x + 0.5, 120);
-        ctx.lineTo(x + 0.5, 216);
-        ctx.stroke();
-      }
-      ctx.fillStyle = "#ffb224";
-      ctx.font = '600 42px "Geist Mono", ui-monospace, monospace';
-      ctx.fillText("LD-2026", 28, 58);
-      ctx.fillStyle = "rgba(255, 178, 36, 0.6)";
-      ctx.font = '500 22px "Geist Mono", ui-monospace, monospace';
-      ctx.fillText("AUDIO / CODE · ON AIR", 28, 96);
-      for (let i = 0; i < 16; i++) {
-        const h = 16 + ((i * 37) % 60);
-        ctx.fillStyle = i > 12 ? "rgba(255, 120, 60, 0.9)" : "rgba(255, 178, 36, 0.85)";
-        ctx.fillRect(28 + i * 28, 214 - h, 16, h);
-      }
-    }
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 8;
-    return tex;
-  }, []);
-}
-
-/* ---------- 程序化机架面板 ---------- */
-
-const SCREWS: [number, number][] = [
-  [-1.62, 0.58],
-  [1.62, 0.58],
-  [-1.62, -0.58],
-  [1.62, -0.58],
-];
-const JACKS = [-0.2, 0.12, 0.44, 0.76];
-const LEDS = [
-  { x: -1.5, color: "#ffb224", on: true },
-  { x: -1.32, color: "#ffb224", on: true },
-  { x: -1.14, color: "#5ee08a", on: true },
-  { x: -0.96, color: "#8a8f98", on: false },
-];
-const VENTS = [0, 1, 2, 3, 4];
-
-// 圆角面板几何:直接用 three 自带 addons,不引 drei
-const panelGeometry = new RoundedBoxGeometry(3.6, 1.5, 0.16, 4, 0.04);
-const bezelGeometry = new RoundedBoxGeometry(1.16, 0.62, 0.04, 4, 0.03);
-
-function RackUnit({ envMap }: { envMap: THREE.Texture }) {
-  const silk = useSilkTexture("DanJuan · LD-2026");
-  const screen = useScreenTexture();
-  const knob = useRef<THREE.Group>(null);
-
-  useFrame(({ clock }) => {
-    if (knob.current) knob.current.rotation.z = Math.sin(clock.elapsedTime * 0.5) * 0.5;
-  });
-
-  return (
-    <group>
-      {/* 面板主体:深色阳极氧化铝质感 */}
-      <mesh geometry={panelGeometry}>
-        <meshStandardMaterial color="#202227" metalness={1} roughness={0.32} envMap={envMap} envMapIntensity={1.6} />
-      </mesh>
-
-      {/* 四角螺丝 */}
-      {SCREWS.map(([x, y], i) => (
-        <group key={i} position={[x, y, 0.085]}>
-          <mesh rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.055, 0.055, 0.03, 24]} />
-            <meshStandardMaterial color="#9ea2a8" metalness={1} roughness={0.25} envMap={envMap} envMapIntensity={1.2} />
-          </mesh>
-          <mesh rotation={[0, 0, i % 2 ? 0.6 : -0.4]} position={[0, 0, 0.017]}>
-            <boxGeometry args={[0.075, 0.012, 0.004]} />
-            <meshBasicMaterial color="#0a0a0b" />
-          </mesh>
-        </group>
-      ))}
-
-      {/* 丝印铭牌 */}
-      <mesh position={[-0.5, 0.46, 0.082]}>
-        <planeGeometry args={[1.5, 0.235]} />
-        <meshBasicMaterial map={silk} transparent depthWrite={false} toneMapped={false} />
-      </mesh>
-
-      {/* 顶部散热槽 */}
-      {VENTS.map((i) => (
-        <mesh key={i} position={[0.62 + i * 0.13, 0.59, 0.083]}>
-          <boxGeometry args={[0.09, 0.018, 0.008]} />
-          <meshBasicMaterial color="#040405" />
-        </mesh>
-      ))}
-
-      {/* OLED 屏 */}
-      <group position={[1.08, 0.18, 0]}>
-        <mesh geometry={bezelGeometry} position={[0, 0, 0.085]}>
-          <meshStandardMaterial color="#0b0c0e" metalness={0.6} roughness={0.4} envMap={envMap} />
-        </mesh>
-        <mesh position={[0, 0, 0.107]}>
-          <planeGeometry args={[1.04, 0.52]} />
-          <meshBasicMaterial map={screen} toneMapped={false} />
-        </mesh>
-      </group>
-
-      {/* 旋钮(缓慢来回转,静止时也在动) */}
-      <group position={[-1.15, -0.08, 0.08]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.21, 0.23, 0.12, 48]} />
-          <meshStandardMaterial color="#2b2d33" metalness={1} roughness={0.3} envMap={envMap} />
-        </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.066]}>
-          <cylinderGeometry args={[0.15, 0.15, 0.02, 48]} />
-          <meshStandardMaterial color="#3c4048" metalness={1} roughness={0.22} envMap={envMap} />
-        </mesh>
-        <group ref={knob} position={[0, 0, 0.078]}>
-          <mesh position={[0, 0.075, 0]}>
-            <boxGeometry args={[0.022, 0.11, 0.01]} />
-            <meshBasicMaterial color="#ffb224" toneMapped={false} />
-          </mesh>
-        </group>
-      </group>
-
-      {/* 指示灯 */}
-      {LEDS.map((led, i) => (
-        <mesh key={i} position={[led.x, -0.45, 0.086]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.035, 0.035, 0.03, 24]} />
-          <meshStandardMaterial
-            color={led.on ? led.color : "#2a2c30"}
-            emissive={led.on ? led.color : "#000000"}
-            emissiveIntensity={led.on ? 1.8 : 0}
-            roughness={0.3}
-          />
-        </mesh>
-      ))}
-
-      {/* 插孔 */}
-      {JACKS.map((x) => (
-        <group key={x} position={[x, -0.45, 0.083]}>
-          <mesh>
-            <torusGeometry args={[0.062, 0.018, 16, 32]} />
-            <meshStandardMaterial color="#a4a8ae" metalness={1} roughness={0.28} envMap={envMap} />
-          </mesh>
-          <mesh>
-            <circleGeometry args={[0.045, 24]} />
-            <meshBasicMaterial color="#050506" />
-          </mesh>
-        </group>
-      ))}
-    </group>
-  );
 }

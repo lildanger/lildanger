@@ -47,6 +47,11 @@
 - **Lighthouse 移动端**:Performance 99 · Accessibility 100 · Best Practices 100 · SEO 100
 - **Cloudflare Workers(静态资源)+ Wrangler 4** — `wrangler.jsonc` 指向 `dist/`,自定义域名 `bro.bajibaji.party`,`.node-version` 固定 Node 22
 
+### 6. 实时 3D:Hero 机架(three 0.188 + React Three Fiber 9.8 + Blender 5.3 建模)
+- **建模**:`scripts/blender/build_rack.py` 用 Blender 5.3 无头建模(倒角机身、二次阳极面板、内六角螺丝、布尔散热槽、丝印文字网格、OLED 屏、旋钮、LED、插孔),导出 `public/models/rack-unit.glb`(约 670KB);屏幕贴图由 `scripts/blender/make_screen_png.py`(PIL)生成。
+- **渲染**:`src/components/rack/RackScene.tsx`(React.lazy 动态 import + `GLTFLoader`);PMREM + 5 块发光板现场烘环境反射;一盏游走琥珀点光;鼠标视差 + 滚动翻转(读取 Motion 的滚动进度);屏幕换成 MeshBasic 并关闭色调映射保持琥珀色;`AdaptiveQuality` 开场帧率看门狗(低帧率把 DPR 降到 1)。
+- **降级**:`src/lib/webgl.ts` 的 `canRun3D()` 判定(桌面指针设备、≥1024px、硬件并发/内存 > 4、未开 reduced-motion、WebGL 可用);不满足 / 加载中 / 出错 → 同尺寸静态占位卡。移动端 Lighthouse 不走 3D。
+
 ---
 
 ## 项目结构
@@ -56,13 +61,18 @@ lildanger/
 ├── docs/project-goals.md          # 可测量的项目目标与基线/现状
 ├── public/
 │   ├── favicon.svg
+│   ├── models/rack-unit.glb       # Blender 建模的 Hero 3D 机架面板
 │   ├── robots.txt                 # 允许抓取 + sitemap 地址
 │   └── sitemap.xml
-├── scripts/subset-fonts.py        # 中文字体子集生成脚本 (npm run fonts)
+├── scripts/
+│   ├── subset-fonts.py            # 中文字体子集生成脚本 (npm run fonts)
+│   └── blender/
+│       ├── build_rack.py          # Blender 5.3 无头建模 → public/models/rack-unit.glb
+│       └── make_screen_png.py     # OLED 屏贴图(PIL)
 ├── src/
 │   ├── assets/
 │   │   ├── avatar.webp            # 方形大头照(首屏头像)
-│   │   ├── photos/                # 3 张写真(点小头像弹出的大图,随机显示)
+│   │   ├── photos/                # 3 张写真(点小头像按顺序轮换的大图,切换完自动退出)
 │   │   ├── wechat.png             # 微信二维码(弹窗打开时才加载)
 │   │   ├── works/                 # 6 个作品卡片的封面截图(16:10 WebP)
 │   │   └── fonts/                 # 自托管字体
@@ -72,12 +82,16 @@ lildanger/
 │   │   └── rack/                  # 机架风组件库
 │   │       ├── CountUp.tsx        # Motion 驱动的数字读数
 │   │       ├── Led.tsx            # 指示灯
-│   │       ├── PhotoDialog.tsx    # 点小头像:Canvas 马赛克变形到大图(小→大→小颗粒),随机写真
+│   │       ├── PhotoDialog.tsx    # 点小头像:Canvas 马赛克变形到大图(小→大→小颗粒),按点击顺序轮换写真,1.6s 后自动退出
+│   │       ├── RackScene.tsx      # Hero 3D 机架:加载 GLB + 环境反射 + 点光 + 视差/翻转
 │   │       ├── RackHeader.tsx     # 顶部机架导航(layoutId 下划线 + popover 移动菜单)
 │   │       ├── RackPanel.tsx      # 标准机架面板(螺丝 + 丝印 + 状态灯 + 进视口动效)
 │   │       ├── Screw.tsx          # 十字螺丝
 │   │       └── WechatDialog.tsx   # 原生 dialog 微信二维码弹窗
-│   ├── lib/motion.ts              # SPRING / EASE_OUT / fadeUp / stagger 预设
+│   ├── lib/
+│   │   ├── motion.ts              # SPRING / EASE_OUT / fadeUp / stagger 预设
+│   │   ├── photos.ts              # 3 张写真列表
+│   │   └── webgl.ts               # canRun3D():3D 场景启用条件判定
 │   ├── App.tsx                    # 页面组装(数据 + 板块)
 │   ├── index.css                  # Tailwind v4 主题 + 机架风样式 + @font-face
 │   └── main.tsx
