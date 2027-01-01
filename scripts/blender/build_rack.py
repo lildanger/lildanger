@@ -1,4 +1,4 @@
-"""用 Blender 5.3 无头建模一块「LD-2026」机架面板并导出 GLB。
+"""用 Blender 5.3 无头建模一块「SHITBRO」机架面板并导出 GLB。
 
 用法:
     "G:/AI TOOLS/Blender 5.3/blender.exe" -b --python scripts/blender/build_rack.py
@@ -214,7 +214,7 @@ for sx, sz in [(-1.68, 0.6), (1.68, 0.6), (-1.68, -0.6), (1.68, -0.6)]:
     screws.append(head)
 
 # ---------- 4. 丝印文字 ----------
-silk_text("silk_brand", "DanJuan · LD-2026", 1.2, -1.48, 0.5, -0.0985, MAT_SILK)
+silk_text("silk_brand", "DanJuan · SHITBRO", 1.2, -1.48, 0.5, -0.0985, MAT_SILK)
 silk_text("silk_pwr", "PWR", 0.24, -1.46, -0.44, -0.0985, MAT_SILK)
 silk_text("silk_out", "OUT", 0.22, 0.82, -0.44, -0.0985, MAT_SILK)
 

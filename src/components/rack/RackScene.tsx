@@ -26,7 +26,7 @@ export default function RackScene({ progress }: RackSceneProps) {
     <aside className="rack-plate relative w-full p-3.5 sm:p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <span className="silk">
-          <span className="text-amber">LD-RACK</span> · 2026
+        <span className="text-amber">SHITBRO-RACK</span> · 2026
         </span>
         <span className="silk flex items-center gap-2 text-[9px]">
           <Led color="green" />
@@ -34,12 +34,12 @@ export default function RackScene({ progress }: RackSceneProps) {
         </span>
       </div>
 
-      <div className="relative aspect-square w-full overflow-hidden rounded-md border border-white/[0.06] bg-black/40">
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-md border border-white/[0.06] bg-black/40">
         <Canvas
           style={{ position: "absolute", inset: 0 }}
           dpr={dpr}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-          camera={{ position: [0, 0, 7.4], fov: 30, near: 0.1, far: 40 }}
+          camera={{ position: [0, 0, 6.2], fov: 30, near: 0.1, far: 40 }}
         >
           <AdaptiveQuality onDecline={() => setDpr(1)} />
           <SceneContent progress={progress} envMap={envMap} onEnv={setEnvMap} />
@@ -48,7 +48,7 @@ export default function RackScene({ progress }: RackSceneProps) {
 
       <div className="mt-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-rack-dim">
         <span>谢补柔 · DanJuan</span>
-        <span className="text-amber">RACK UNIT LD-2026</span>
+        <span className="text-amber">RACK UNIT SHITBRO</span>
       </div>
     </aside>
   );
@@ -84,6 +84,7 @@ function RackModel({ envMap }: { envMap: THREE.Texture }) {
 
   const root = useMemo(() => {
     const scene = gltf.scene.clone(true);
+    scene.scale.setScalar(1.25);
     scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!(mesh as { isMesh?: boolean }).isMesh) return;

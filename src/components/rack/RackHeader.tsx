@@ -12,35 +12,29 @@ const NAV_ITEMS = [
 
 /** 顶部机架条导航:桌面端带滚动点亮的 LED,移动端用原生 popover API 菜单 */
 export function RackHeader() {
-  const [active, setActive] = useState<string>("home");
+  const [active, setActive] = useState<string>(() => {
+    if (typeof window === "undefined") return "home";
+    const hash = window.location.hash.slice(1);
+    return NAV_ITEMS.some((item) => item.id === hash) ? hash : "home";
+  });
   const popRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const observed = new WeakSet<Element>();
+    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
+      (element): element is HTMLElement => Boolean(element),
+    );
     const io = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActive(entry.target.id);
-        }
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setActive(visible.target.id);
       },
       { rootMargin: "-38% 0px -55% 0px", threshold: 0 },
     );
-    // 下方板块是空闲时才挂载的,所以用 MutationObserver 持续补挂观察目标
-    const attach = () => {
-      for (const item of NAV_ITEMS) {
-        const el = document.getElementById(item.id);
-        if (el && !observed.has(el)) {
-          observed.add(el);
-          io.observe(el);
-        }
-      }
-    };
-    attach();
-    const mo = new MutationObserver(attach);
-    mo.observe(document.body, { childList: true, subtree: true });
+    sections.forEach((section) => io.observe(section));
     return () => {
       io.disconnect();
-      mo.disconnect();
     };
   }, []);
 
@@ -72,7 +66,7 @@ export function RackHeader() {
                 <a
                   key={item.id}
                   href={`#${item.id}`}
-                  aria-current={isActive ? "true" : undefined}
+                  aria-current={isActive ? "location" : undefined}
                   className={`relative flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${
                     isActive ? "text-amber" : "text-rack-dim hover:text-rack-ink"
                   }`}

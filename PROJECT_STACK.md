@@ -50,7 +50,7 @@
 ### 6. 实时 3D:Hero 机架(three 0.188 + React Three Fiber 9.8 + Blender 5.3 建模)
 - **建模**:`scripts/blender/build_rack.py` 用 Blender 5.3 无头建模(倒角机身、二次阳极面板、内六角螺丝、布尔散热槽、丝印文字网格、OLED 屏、旋钮、LED、插孔),导出 `public/models/rack-unit.glb`(约 670KB);屏幕贴图由 `scripts/blender/make_screen_png.py`(PIL)生成。
 - **渲染**:`src/components/rack/RackScene.tsx`(React.lazy 动态 import + `GLTFLoader`);PMREM + 5 块发光板现场烘环境反射;一盏游走琥珀点光;鼠标视差 + 滚动翻转(读取 Motion 的滚动进度);屏幕换成 MeshBasic 并关闭色调映射保持琥珀色;`AdaptiveQuality` 开场帧率看门狗(低帧率把 DPR 降到 1)。
-- **降级**:`src/lib/webgl.ts` 的 `canRun3D()` 判定(桌面指针设备、≥1024px、硬件并发/内存 > 4、未开 reduced-motion、WebGL 可用);不满足 / 加载中 / 出错 → 同尺寸静态占位卡。移动端 Lighthouse 不走 3D。
+- **降级**:`src/lib/webgl.ts` 的 `canRun3D()` 判定(桌面指针设备、≥1024px、硬件并发/内存 > 4、未开 reduced-motion、WebGL 可用);桌面端不满足 / 加载中 / 出错 → SHITBRO 信号监视器静态模块，手机端保持单列内容优先布局。移动端 Lighthouse 不走 3D。
 
 ---
 
@@ -70,6 +70,8 @@ lildanger/
 │       ├── build_rack.py          # Blender 5.3 无头建模 → public/models/rack-unit.glb
 │       └── make_screen_png.py     # OLED 屏贴图(PIL)
 ├── src/
+│   ├── data/
+│   │   └── site.tsx               # 站点内容、作品、技术和报价数据
 │   ├── assets/
 │   │   ├── avatar.webp            # 方形大头照(首屏头像)
 │   │   ├── photos/                # 3 张写真(点小头像按顺序轮换的大图,切换完自动退出)
@@ -81,9 +83,11 @@ lildanger/
 │   │   ├── RoleTicker.tsx         # 身份轮播 (AnimatePresence)
 │   │   └── rack/                  # 机架风组件库
 │   │       ├── CountUp.tsx        # Motion 驱动的数字读数
+│   │       ├── ContentCards.tsx   # 作品、技术和报价卡片
 │   │       ├── Led.tsx            # 指示灯
 │   │       ├── PhotoDialog.tsx    # 点小头像:Canvas 马赛克变形到大图(小→大→小颗粒),按点击顺序轮换写真,1.6s 后自动退出
 │   │       ├── RackScene.tsx      # Hero 3D 机架:加载 GLB + 环境反射 + 点光 + 视差/翻转
+│   │       ├── RackSceneFallback.tsx # WebGL 降级的 SHITBRO 信号监视器
 │   │       ├── RackHeader.tsx     # 顶部机架导航(layoutId 下划线 + popover 移动菜单)
 │   │       ├── RackPanel.tsx      # 标准机架面板(螺丝 + 丝印 + 状态灯 + 进视口动效)
 │   │       ├── Screw.tsx          # 十字螺丝
@@ -92,7 +96,7 @@ lildanger/
 │   │   ├── motion.ts              # SPRING / EASE_OUT / fadeUp / stagger 预设
 │   │   ├── photos.ts              # 3 张写真列表
 │   │   └── webgl.ts               # canRun3D():3D 场景启用条件判定
-│   ├── App.tsx                    # 页面组装(数据 + 板块)
+│   ├── App.tsx                    # 页面组装(状态 + 板块)
 │   ├── index.css                  # Tailwind v4 主题 + 机架风样式 + @font-face
 │   └── main.tsx
 ├── index.html                     # CSP / SEO meta(纯 self)
@@ -107,7 +111,7 @@ lildanger/
 
 ## 性能设计要点
 
-- **分阶段挂载**:Hero 先渲染,下方 4 个板块用 `requestIdleCallback` 逐个挂载,消除长任务。
+- **语义完整挂载**:四个板块首屏即进入 DOM，保证锚点导航、搜索抓取和键盘访问稳定；离屏模块使用 `content-visibility: auto` 跳过不必要的布局与绘制。
 - **懒加载**:作品封面 `loading="lazy"`;二维码仅在打开弹窗时加载。
 - **字体自托管**:`font-display: swap`,去掉第三方字体请求;中文只打包页面用到的 ~660 个字。
 - **`content-visibility: auto`**:离屏板块跳过渲染与布局。

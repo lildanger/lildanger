@@ -13,11 +13,16 @@ type CountUpProps = {
 export function CountUp({ to, decimals = 0, suffix = "", duration = 1.8, className }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-15% 0px" });
-  const value = useMotionValue(0);
+  // 未进入视口时展示最终读数，避免首屏出现一排误导性的 0。
+  const value = useMotionValue(to);
   const text = useTransform(value, (v) => `${v.toFixed(decimals)}${suffix}`);
 
   useEffect(() => {
-    if (!inView) return;
+    if (!inView) {
+      value.set(to);
+      return;
+    }
+    value.set(0);
     const controls = animate(value, to, { duration, ease: [0.16, 1, 0.3, 1] });
     return () => controls.stop();
   }, [inView, value, to, duration]);

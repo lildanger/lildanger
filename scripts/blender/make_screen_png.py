@@ -15,7 +15,7 @@ d = ImageDraw.Draw(img, "RGBA")
 f_big = ImageFont.truetype(r"C:/Windows/Fonts/consolab.ttf", 92)
 f_small = ImageFont.truetype(r"C:/Windows/Fonts/consola.ttf", 38)
 
-d.text((56, 52), "LD-2026", font=f_big, fill=(255, 178, 36, 255))
+d.text((56, 52), "SHITBRO", font=f_big, fill=(255, 178, 36, 255))
 d.text((60, 178), "AUDIO / CODE  ·  ON AIR", font=f_small, fill=(255, 178, 36, 150))
 d.line([(56, 250), (968, 250)], fill=(255, 178, 36, 40), width=2)
 
