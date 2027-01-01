@@ -66,6 +66,7 @@ lildanger/
 │   └── sitemap.xml
 ├── scripts/
 │   ├── subset-fonts.py            # 中文字体子集生成脚本 (npm run fonts)
+│   ├── check-photo-mosaic.mjs     # 静态回归检查:小头像→大图入场马赛克 + 三张写真切换马赛克都必须保留 (npm run lint)
 │   └── blender/
 │       ├── build_rack.py          # Blender 5.3 无头建模 → public/models/rack-unit.glb
 │       └── make_screen_png.py     # OLED 屏贴图(PIL)
@@ -74,7 +75,7 @@ lildanger/
 │   │   └── site.tsx               # 站点内容、作品、技术和报价数据
 │   ├── assets/
 │   │   ├── avatar.webp            # 方形大头照(首屏头像)
-│   │   ├── photos/                # 3 张写真(点小头像按顺序轮换的大图,切换完自动退出)
+│   │   ├── photos/                # 3 张写真(点小头像弹出大图,点大图看下一张,三张看完点任意位置关闭)
 │   │   ├── wechat.png             # 微信二维码(弹窗打开时才加载)
 │   │   ├── works/                 # 6 个作品卡片的封面截图(16:10 WebP)
 │   │   └── fonts/                 # 自托管字体
@@ -86,7 +87,7 @@ lildanger/
 │   │       ├── ContentCards.tsx   # 作品、技术和报价卡片
 │   │       ├── HeroConsole.tsx    # 首屏 SHITBRO 状态控制台与频谱条
 │   │       ├── Led.tsx            # 指示灯
-│   │       ├── PhotoDialog.tsx    # 点小头像:Canvas 马赛克变形到大图(小→大→小颗粒),按点击顺序轮换写真,1.6s 后自动退出
+│   │       ├── PhotoDialog.tsx    # 点小头像:Canvas 马赛克变形到大图(小→大→小颗粒),点大图以马赛克颗粒切换下一张,三张看完后点任意位置关闭
 │   │       ├── RackScene.tsx      # Hero 3D 机架:加载 GLB + 环境反射 + 点光 + 视差/翻转
 │   │       ├── RackSceneFallback.tsx # WebGL 降级的 SHITBRO 信号监视器
 │   │       ├── RackHeader.tsx     # 顶部机架导航(layoutId 下划线 + popover 移动菜单)
@@ -125,7 +126,7 @@ lildanger/
 ```bash
 npm run dev        # 本地热更新开发
 npm run build      # tsc -b 类型检查 + Vite 生产构建 (dist/)
-npm run lint       # oxlint
+npm run lint       # oxlint + 头像大图马赛克静态检查 (scripts/check-photo-mosaic.mjs)
 npm run fonts      # 重新生成中文字体子集
 npm run preview    # 本地预览生产包
 npm run deploy     # 构建并通过 wrangler 发布到 Cloudflare Workers

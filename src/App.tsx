@@ -67,8 +67,6 @@ class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode
 export default function App() {
   const [showWechat, setShowWechat] = useState(false);
   const [showPhoto, setShowPhoto] = useState(false);
-  // 每次点小头像按顺序换下一张写真(不随机):-1 起步,第一次点击落到第 0 张
-  const [photoIndex, setPhotoIndex] = useState(-1);
   const [photoOrigin, setPhotoOrigin] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   // Hero 3D 机架场景:首屏渲染判定资格,空闲后再加载 chunk
   const [can3d] = useState(() => canRun3D());
@@ -150,7 +148,6 @@ export default function App() {
                       onClick={(e) => {
                         const r = e.currentTarget.getBoundingClientRect();
                         setPhotoOrigin({ x: r.x, y: r.y, w: r.width, h: r.height });
-                        setPhotoIndex((i) => (i + 1) % PHOTOS.length);
                         setShowPhoto(true);
                       }}
                       aria-label="查看谢补柔的大图"
@@ -422,7 +419,7 @@ export default function App() {
 
         {showWechat && <WechatDialog onClose={() => setShowWechat(false)} />}
         {showPhoto && (
-          <PhotoDialog photoIndex={photoIndex} origin={photoOrigin} onClose={() => setShowPhoto(false)} />
+          <PhotoDialog origin={photoOrigin} onClose={() => setShowPhoto(false)} />
         )}
       </div>
     </MotionConfig>
