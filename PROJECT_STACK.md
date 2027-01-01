@@ -84,6 +84,7 @@ lildanger/
 │   │   └── rack/                  # 机架风组件库
 │   │       ├── CountUp.tsx        # Motion 驱动的数字读数
 │   │       ├── ContentCards.tsx   # 作品、技术和报价卡片
+│   │       ├── HeroConsole.tsx    # 首屏 SHITBRO 状态控制台与频谱条
 │   │       ├── Led.tsx            # 指示灯
 │   │       ├── PhotoDialog.tsx    # 点小头像:Canvas 马赛克变形到大图(小→大→小颗粒),按点击顺序轮换写真,1.6s 后自动退出
 │   │       ├── RackScene.tsx      # Hero 3D 机架:加载 GLB + 环境反射 + 点光 + 视差/翻转

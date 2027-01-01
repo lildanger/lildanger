@@ -6,6 +6,7 @@ import avatarImg from "@/assets/avatar.webp";
 import { RoleTicker } from "@/components/RoleTicker";
 import { CountUp } from "@/components/rack/CountUp";
 import { PricingCard, TechCard, WorkCard } from "@/components/rack/ContentCards";
+import { HeroConsole } from "@/components/rack/HeroConsole";
 import { Led } from "@/components/rack/Led";
 import { PhotoDialog } from "@/components/rack/PhotoDialog";
 import { RackHeader } from "@/components/rack/RackHeader";
@@ -128,12 +129,14 @@ export default function App() {
         <main id="main" className="relative z-10 mx-auto w-full max-w-7xl space-y-8 px-4 pt-20 sm:space-y-12 sm:px-7 sm:pt-24 lg:space-y-16">
           {/* ============ HERO ============ */}
           <section id="home" aria-label="个人简介" className="scroll-mt-24">
-            <div className="rack-panel relative overflow-hidden px-5 pb-7 pt-9 sm:px-9 sm:pb-9 sm:pt-10 lg:px-11">
+            <div className="rack-panel hero-panel relative overflow-hidden px-5 pb-7 pt-9 sm:px-9 sm:pb-9 sm:pt-10 lg:px-11">
               <PanelScrews />
+              <div className="hero-ghost" aria-hidden="true">SHITBRO</div>
+              <div className="hero-readout silk" aria-hidden="true">SYS 01 / 48K / 24B</div>
               <div className="grid items-center gap-8 lg:grid-cols-[1.06fr_0.94fr] lg:gap-10">
                 <div className="mx-auto w-full max-w-3xl lg:mx-0">
                 <motion.div variants={stagger} initial="hidden" animate="show" className="min-w-0">
-                  <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <motion.div variants={fadeUp} className="hero-topline flex flex-wrap items-center gap-x-3 gap-y-1.5">
                     <span className="silk text-amber">SHITBRO / PERSONAL RACK</span>
                     <span className="silk flex items-center gap-1.5">
                       <Led color="green" />
@@ -141,7 +144,7 @@ export default function App() {
                     </span>
                   </motion.div>
 
-                  <motion.div variants={fadeUp} className="mt-6 flex items-center gap-4 sm:mt-8 sm:gap-6">
+                  <motion.div variants={fadeUp} className="hero-identity mt-6 flex items-center gap-4 sm:mt-8 sm:gap-6">
                     <button
                       type="button"
                       onClick={(e) => {
@@ -163,12 +166,12 @@ export default function App() {
                       />
                     </button>
                     <div className="min-w-0">
-                      <p className="font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-rack-dim sm:text-[11px]">
+                      <p className="font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-rack-dim max-[380px]:text-[9px] max-[380px]:tracking-[0.08em] sm:text-[11px]">
                         Technical Sound Designer
                         <br />
                         · Music Producer · Audio Programmer
                       </p>
-                      <p className="mt-1.5 font-heading text-base font-semibold tracking-wide text-rack-ink sm:text-lg">
+                      <p className="mt-1.5 font-heading text-base font-semibold tracking-wide text-rack-ink max-[380px]:text-[14px] max-[380px]:tracking-normal sm:text-lg">
                         技术声音设计师兼音乐人
                       </p>
                     </div>
@@ -226,6 +229,9 @@ export default function App() {
                       </div>
                     ))}
                   </motion.dl>
+                  <motion.div variants={fadeUp} className="mt-5 sm:mt-6">
+                    <HeroConsole />
+                  </motion.div>
                 </motion.div>
                 </div>
 

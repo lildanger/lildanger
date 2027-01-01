@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { Led } from "./Led";
+import { RackTelemetry } from "./RackSceneFallback";
 
 const RACK_MODEL_URL = "/models/rack-unit.glb";
 
@@ -23,7 +24,7 @@ export default function RackScene({ progress }: RackSceneProps) {
   const [envMap, setEnvMap] = useState<THREE.Texture | null>(null);
 
   return (
-    <aside className="rack-plate relative w-full p-3.5 sm:p-4">
+    <aside className="rack-plate rack-visual relative w-full p-3.5 sm:p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <span className="silk">
         <span className="text-amber">SHITBRO-RACK</span> · 2026
@@ -35,8 +36,11 @@ export default function RackScene({ progress }: RackSceneProps) {
       </div>
 
       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-md border border-white/[0.06] bg-black/40">
+        <div className="rack-scene-backdrop" aria-hidden="true">
+          <RackTelemetry />
+        </div>
         <Canvas
-          style={{ position: "absolute", inset: 0 }}
+          style={{ position: "absolute", inset: 0, zIndex: 2 }}
           dpr={dpr}
           gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
           camera={{ position: [0, 0, 6.2], fov: 30, near: 0.1, far: 40 }}
@@ -44,6 +48,7 @@ export default function RackScene({ progress }: RackSceneProps) {
           <AdaptiveQuality onDecline={() => setDpr(1)} />
           <SceneContent progress={progress} envMap={envMap} onEnv={setEnvMap} />
         </Canvas>
+        <div className="rack-scene-vignette" aria-hidden="true" />
       </div>
 
       <div className="mt-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-rack-dim">

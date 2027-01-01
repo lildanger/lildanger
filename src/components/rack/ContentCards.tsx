@@ -84,7 +84,7 @@ export function WorkCard({ project, index }: { project: Project; index: number }
 
 export function TechCard({ card, index }: { card: TechCardData; index: number }) {
   return (
-    <motion.article variants={fadeUp} className="rack-plate group relative flex flex-col rounded-lg p-4 sm:p-5">
+    <motion.article variants={fadeUp} className="rack-plate rack-card-tech group relative flex flex-col rounded-lg p-4 sm:p-5">
       <div className="flex items-center justify-between">
         <span className="flex h-10 w-10 items-center justify-center rounded-md border border-white/[0.07] bg-black/40">{card.icon}</span>
         <span className="silk text-[9px]">CH-{String(index + 1).padStart(2, "0")}</span>
@@ -104,7 +104,7 @@ export function TechCard({ card, index }: { card: TechCardData; index: number })
 
 export function PricingCard({ card, index }: { card: PricingCardData; index: number }) {
   return (
-    <motion.article variants={fadeUp} className="rack-plate group flex flex-col rounded-lg p-4">
+    <motion.article variants={fadeUp} className="rack-plate rack-card-pricing group flex flex-col rounded-lg p-4">
       <div className="flex items-center justify-between">
         <span className="silk flex items-center gap-2 text-[9px]">
           <Led color="amber" />

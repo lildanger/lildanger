@@ -23,7 +23,7 @@ export function RoleTicker({ roles, interval = 3800, className }: RoleTickerProp
 
   return (
     <span className={className} aria-label={role} aria-live="off">
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="sync" initial={false}>
         <motion.span
           key={safeIndex}
           className="block"

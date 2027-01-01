@@ -48,7 +48,10 @@ export function RackPanel({
     >
       <div className={`rack-panel px-5 pb-7 pt-8 sm:px-9 sm:pb-10 sm:pt-10 ${innerClassName}`}>
         <PanelScrews />
-        <header className="mb-7 flex flex-col gap-3.5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+        <header className="relative mb-7 flex flex-col gap-3.5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+          <span className="module-ghost" aria-hidden="true">
+            {code.replace("M-", "")}
+          </span>
           <div className="min-w-0">
             <div className="flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.25em] sm:text-[11px]">
               <span className="text-amber">{code}</span>
@@ -61,7 +64,7 @@ export function RackPanel({
             </h2>
             {description && <p id={descriptionId} className="mt-2.5 max-w-2xl text-sm leading-relaxed text-rack-dim">{description}</p>}
           </div>
-          <div className="hidden shrink-0 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-rack-dim sm:flex">
+          <div className="module-status shrink-0">
             <Led color="green" />
             <span>{status}</span>
           </div>
