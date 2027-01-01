@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import wechatImg from "@/assets/wechat.png";
-import { PanelScrews } from "./Screw";
 
 type WechatDialogProps = {
   onClose: () => void;
@@ -28,7 +27,6 @@ export function WechatDialog({ onClose }: WechatDialogProps) {
       }}
     >
       <div className="rack-panel relative p-6 text-center">
-        <PanelScrews />
         <p className="silk text-amber">OUTPUT / CONTACT</p>
         <h3 id="wechat-title" className="mt-1 font-heading text-xl font-bold text-white">
           扫码加我微信

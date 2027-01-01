@@ -2,7 +2,6 @@ import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { EASE_OUT } from "@/lib/motion";
 import { Led } from "./Led";
-import { PanelScrews } from "./Screw";
 
 type RackPanelProps = {
   id?: string;
@@ -34,6 +33,7 @@ export function RackPanel({
 }: RackPanelProps) {
   const headingId = id ? `${id}-title` : `${code.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-title`;
   const descriptionId = description ? `${headingId}-description` : undefined;
+  const unit = id === "rates" ? "2u" : id === "contact" ? "1u" : "3u";
 
   return (
     <motion.section
@@ -46,12 +46,8 @@ export function RackPanel({
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
       transition={{ duration: 0.7, ease: EASE_OUT }}
     >
-      <div className={`rack-panel px-5 pb-7 pt-8 sm:px-9 sm:pb-10 sm:pt-10 ${innerClassName}`}>
-        <PanelScrews />
+      <div className={`rack-panel rack-unit rack-unit-${unit} px-5 pb-7 pt-8 sm:px-9 sm:pb-10 sm:pt-10 ${innerClassName}`}>
         <header className="relative mb-7 flex flex-col gap-3.5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
-          <span className="module-ghost" aria-hidden="true">
-            {code.replace("M-", "")}
-          </span>
           <div className="min-w-0">
             <div className="flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.25em] sm:text-[11px]">
               <span className="text-amber">{code}</span>

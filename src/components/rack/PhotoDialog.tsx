@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import avatarImg from "@/assets/avatar.webp";
 import { PHOTOS } from "@/lib/photos";
 import { SPRING } from "@/lib/motion";
-import { PanelScrews } from "./Screw";
 
 export type PhotoOrigin = { x: number; y: number; w: number; h: number };
 
@@ -319,7 +318,6 @@ export function PhotoDialog({ onClose, origin }: PhotoDialogProps) {
             transition={revealed ? SPRING : { duration: 0.18, ease: "easeOut" }}
             className="rack-panel relative p-3 text-center"
           >
-            <PanelScrews />
             <button
               type="button"
               onClick={handleImageClick}

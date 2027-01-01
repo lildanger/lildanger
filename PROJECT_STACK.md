@@ -47,10 +47,10 @@
 - **Lighthouse 移动端**:Performance 99 · Accessibility 100 · Best Practices 100 · SEO 100
 - **Cloudflare Workers(静态资源)+ Wrangler 4** — `wrangler.jsonc` 指向 `dist/`,自定义域名 `bro.bajibaji.party`,`.node-version` 固定 Node 22
 
-### 6. 实时 3D:Hero 机架(three 0.188 + React Three Fiber 9.8 + Blender 5.3 建模)
+### 6. 3D 资产（暂不挂载）
 - **建模**:`scripts/blender/build_rack.py` 用 Blender 5.3 无头建模(倒角机身、二次阳极面板、内六角螺丝、布尔散热槽、丝印文字网格、OLED 屏、旋钮、LED、插孔),导出 `public/models/rack-unit.glb`(约 670KB);屏幕贴图由 `scripts/blender/make_screen_png.py`(PIL)生成。
-- **渲染**:`src/components/rack/RackScene.tsx`(React.lazy 动态 import + `GLTFLoader`);PMREM + 5 块发光板现场烘环境反射;一盏游走琥珀点光;鼠标视差 + 滚动翻转(读取 Motion 的滚动进度);屏幕换成 MeshBasic 并关闭色调映射保持琥珀色;`AdaptiveQuality` 开场帧率看门狗(低帧率把 DPR 降到 1)。
-- **降级**:`src/lib/webgl.ts` 的 `canRun3D()` 判定(桌面指针设备、≥1024px、硬件并发/内存 > 4、未开 reduced-motion、WebGL 可用);桌面端不满足 / 加载中 / 出错 → SHITBRO 信号监视器静态模块，手机端保持单列内容优先布局。移动端 Lighthouse 不走 3D。
+- **Hero**:当前采用编辑式个人工作台布局，首屏只保留头像、姓名、真实工作说明、工作信息和数据证明，右侧 3D 机架暂不挂载，避免主信息被展示型模型抢走。
+- **机架资产**:`public/models/rack-unit.glb` 与 Blender 脚本保留在仓库，作为后续实验资产，不参与当前首屏渲染。
 
 ---
 
@@ -60,6 +60,7 @@
 lildanger/
 ├── docs/project-goals.md          # 可测量的项目目标与基线/现状
 ├── public/
+│   ├── panels/                   # Blender / 产品摄影级 1U、2U、3U 机架面板底图
 │   ├── favicon.svg
 │   ├── models/rack-unit.glb       # Blender 建模的 Hero 3D 机架面板
 │   ├── robots.txt                 # 允许抓取 + sitemap 地址
@@ -81,15 +82,12 @@ lildanger/
 │   │   └── fonts/                 # 自托管字体
 │   ├── components/
 │   │   ├── Reveal.tsx             # whileInView 淡入上浮包装
-│   │   ├── RoleTicker.tsx         # 身份轮播 (AnimatePresence)
 │   │   └── rack/                  # 机架风组件库
 │   │       ├── CountUp.tsx        # Motion 驱动的数字读数
 │   │       ├── ContentCards.tsx   # 作品、技术和报价卡片
-│   │       ├── HeroConsole.tsx    # 首屏 SHITBRO 状态控制台与频谱条
+│   │       ├── TiltCard.tsx       # 作品卡片的轻量 3D 透视悬停
 │   │       ├── Led.tsx            # 指示灯
 │   │       ├── PhotoDialog.tsx    # 点小头像:Canvas 马赛克变形到大图(小→大→小颗粒),点大图以马赛克颗粒切换下一张,三张看完后点任意位置关闭
-│   │       ├── RackScene.tsx      # Hero 3D 机架:加载 GLB + 环境反射 + 点光 + 视差/翻转
-│   │       ├── RackSceneFallback.tsx # WebGL 降级的 SHITBRO 信号监视器
 │   │       ├── RackHeader.tsx     # 顶部机架导航(layoutId 下划线 + popover 移动菜单)
 │   │       ├── RackPanel.tsx      # 标准机架面板(螺丝 + 丝印 + 状态灯 + 进视口动效)
 │   │       ├── Screw.tsx          # 十字螺丝
@@ -97,7 +95,6 @@ lildanger/
 │   ├── lib/
 │   │   ├── motion.ts              # SPRING / EASE_OUT / fadeUp / stagger 预设
 │   │   ├── photos.ts              # 3 张写真列表
-│   │   └── webgl.ts               # canRun3D():3D 场景启用条件判定
 │   ├── App.tsx                    # 页面组装(状态 + 板块)
 │   ├── index.css                  # Tailwind v4 主题 + 机架风样式 + @font-face
 │   └── main.tsx

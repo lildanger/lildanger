@@ -34,13 +34,13 @@ function CoverImage({ src, title }: { src: string; title: string }) {
 export function WorkCard({ project, index }: { project: Project; index: number }) {
   const isDev = !project.link;
   const card = (
-    <motion.article
-      variants={fadeUp}
-      whileHover={{ y: -4 }}
-      transition={SPRING}
-      className="rack-plate rack-plate-work group flex h-full flex-col overflow-hidden"
-      data-module={`MOD-${String(index + 1).padStart(2, "0")}`}
-    >
+      <motion.article
+        variants={fadeUp}
+        whileHover={{ y: -4 }}
+        transition={SPRING}
+        className="rack-plate rack-plate-work group flex h-full flex-col overflow-hidden"
+        data-module={`MOD-${String(index + 1).padStart(2, "0")}`}
+      >
       <div className="relative overflow-hidden border-b border-white/[0.07] bg-black/40">
         <CoverImage src={project.cover} title={project.title} />
         {isDev && (
@@ -68,12 +68,13 @@ export function WorkCard({ project, index }: { project: Project; index: number }
           ))}
         </div>
       </div>
-    </motion.article>
+      </motion.article>
   );
 
   if (project.link) {
+    // 焦点环走全局 :focus-visible(琥珀描边),不要在这里 outline-none 盖掉
     return (
-      <a href={project.link} target="_blank" rel="noopener noreferrer" className="block h-full rounded-[8px] focus-visible:outline-none" aria-label={`打开作品 ${project.title}`}>
+      <a href={project.link} target="_blank" rel="noopener noreferrer" className="block h-full rounded-[8px]" aria-label={`打开作品 ${project.title}`}>
         {card}
       </a>
     );

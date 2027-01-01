@@ -3,32 +3,19 @@ import type { ReactNode } from "react";
 import { Mail } from "lucide-react";
 import { motion, MotionConfig, useScroll, useSpring } from "motion/react";
 import avatarImg from "@/assets/avatar.webp";
-import { RoleTicker } from "@/components/RoleTicker";
 import { CountUp } from "@/components/rack/CountUp";
 import { PricingCard, TechCard, WorkCard } from "@/components/rack/ContentCards";
-import { HeroConsole } from "@/components/rack/HeroConsole";
 import { Led } from "@/components/rack/Led";
 import { PhotoDialog } from "@/components/rack/PhotoDialog";
 import { RackHeader } from "@/components/rack/RackHeader";
 import { RackPanel } from "@/components/rack/RackPanel";
-import { RackSceneFallback } from "@/components/rack/RackSceneFallback";
-import { PanelScrews } from "@/components/rack/Screw";
 import { WechatDialog } from "@/components/rack/WechatDialog";
-import {
-  PROJECTS,
-  PRICING_CARDS,
-  ROLES,
-  SKILL_TAGS,
-  STATS,
-  TECH_CARDS,
-  TECH_STACK,
-} from "@/data/site";
+import { PROJECTS, PRICING_CARDS, SKILL_TAGS, STATS, TECH_CARDS, TECH_STACK } from "@/data/site";
 import { fadeUp, stagger } from "@/lib/motion";
 import { PHOTOS } from "@/lib/photos";
 import { canRun3D } from "@/lib/webgl";
 
-// Hero 3D 机架场景按需加载:动态 import 成独立 chunk,不阻塞首屏
-const RackScene = lazy(() => import("@/components/rack/RackScene"));
+const RackPanelSceneLazy = lazy(() => import("@/components/rack/RackPanelScene"));
 
 /* ---------- 自绘 SVG 图标(GitHub / 微信) ---------- */
 
@@ -50,17 +37,20 @@ const VIEWPORT_ONCE = { once: true, margin: "0px 0px -8% 0px" } as const;
 
 /* ---------- 页面 ---------- */
 
-
-/** 3D 场景抛错(如 WebGL 上下文丢失)时回退静态占位,不让整页崩 */
-class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+/** 3D 场景加载或渲染失败(WebGL 不可用 / 模型加载失败)时静默回退到静态底图 Hero */
+class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
   static getDerivedStateFromError() {
     return { failed: true };
   }
 
+  componentDidCatch() {
+    this.props.onError();
+  }
+
   render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
+    return this.state.failed ? null : this.props.children;
   }
 }
 
@@ -68,28 +58,10 @@ export default function App() {
   const [showWechat, setShowWechat] = useState(false);
   const [showPhoto, setShowPhoto] = useState(false);
   const [photoOrigin, setPhotoOrigin] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
-  // Hero 3D 机架场景:首屏渲染判定资格,空闲后再加载 chunk
   const [can3d] = useState(() => canRun3D());
   const [show3d, setShow3d] = useState(false);
-
-  useEffect(() => {
-    if (!can3d) return;
-    type Idle3DWindow = Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    const w = window as Idle3DWindow;
-    let idleId: number | undefined;
-    let timeoutId: number | undefined;
-    const run = () => setShow3d(true);
-    if (typeof w.requestIdleCallback === "function") idleId = w.requestIdleCallback(run, { timeout: 1500 });
-    else timeoutId = window.setTimeout(run, 300);
-    return () => {
-      if (idleId !== undefined) w.cancelIdleCallback?.(idleId);
-      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
-    };
-  }, [can3d]);
-
+  const [sceneFailed, setSceneFailed] = useState(false);
+  const show3dScene = can3d && !sceneFailed;
   // 顶部阅读进度:useScroll → useSpring,2px 琥珀线
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 300, damping: 30, mass: 1, restDelta: 0.001 });
@@ -102,6 +74,21 @@ export default function App() {
     });
   }, []);
 
+  useEffect(() => {
+    if (!can3d) return;
+    type IdleWindow = Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    const win = window as IdleWindow;
+    let idleId: number | undefined;
+    let timeoutId: number | undefined;
+    const mount = () => setShow3d(true);
+    if (win.requestIdleCallback) idleId = win.requestIdleCallback(mount, { timeout: 600 });
+    else timeoutId = window.setTimeout(mount, 150);
+    return () => {
+      if (idleId !== undefined) win.cancelIdleCallback?.(idleId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    };
+  }, [can3d]);
+
   return (
     <MotionConfig reducedMotion="user" transition={{ type: "spring", stiffness: 300, damping: 30, mass: 1 }}>
       <div className="relative min-h-screen overflow-x-clip">
@@ -110,10 +97,6 @@ export default function App() {
           style={{ scaleX: progress }}
           aria-hidden="true"
         />
-
-        {/* 两侧机架导轨(宽屏可见) */}
-        <div className="rack-rail rack-rail-left hidden xl:block" aria-hidden="true" />
-        <div className="rack-rail rack-rail-right hidden xl:block" aria-hidden="true" />
 
         <a
           href="#main"
@@ -124,25 +107,33 @@ export default function App() {
 
         <RackHeader />
 
-        <main id="main" className="relative z-10 mx-auto w-full max-w-7xl space-y-8 px-4 pt-20 sm:space-y-12 sm:px-7 sm:pt-24 lg:space-y-16">
+        <main id="main" className="rack-stack relative z-10 mx-auto w-full max-w-7xl space-y-4 px-4 pt-20 sm:space-y-5 sm:px-7 sm:pt-24 lg:space-y-7">
           {/* ============ HERO ============ */}
           <section id="home" aria-label="个人简介" className="scroll-mt-24">
-            <div className="rack-panel hero-panel relative overflow-hidden px-5 pb-7 pt-9 sm:px-9 sm:pb-9 sm:pt-10 lg:px-11">
-              <PanelScrews />
-              <div className="hero-ghost" aria-hidden="true">SHITBRO</div>
-              <div className="hero-readout silk" aria-hidden="true">SYS 01 / 48K / 24B</div>
-              <div className="grid items-center gap-8 lg:grid-cols-[1.06fr_0.94fr] lg:gap-10">
-                <div className="mx-auto w-full max-w-3xl lg:mx-0">
-                <motion.div variants={stagger} initial="hidden" animate="show" className="min-w-0">
-                  <motion.div variants={fadeUp} className="hero-topline flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                    <span className="silk text-amber">SHITBRO / PERSONAL RACK</span>
-                    <span className="silk flex items-center gap-1.5">
-                      <Led color="green" />
-                      ON AIR
-                    </span>
-                  </motion.div>
+            <div className={`rack-panel rack-unit rack-unit-3u hero-panel hero-editorial relative overflow-hidden px-5 pb-7 pt-8 sm:px-9 sm:pb-9 sm:pt-9 lg:px-11 ${show3dScene ? "hero-has-3d" : ""}`}>
+              {show3dScene && (
+                <SceneBoundary onError={() => setSceneFailed(true)}>
+                  <div className="hero-rack-scene -mx-5 -mt-8 sm:-mx-9 sm:-mt-9 lg:-mx-11">
+                    <Suspense fallback={null}>{show3d && <RackPanelSceneLazy />}</Suspense>
+                  </div>
+                </SceneBoundary>
+              )}
+              <div className="hero-editorial-head">
+                <span className="silk text-amber">SHITBRO / AUDIO + CODE</span>
+                <span className="silk flex items-center gap-1.5"><Led color="green" /> AVAILABLE FOR PROJECTS</span>
+              </div>
 
-                  <motion.div variants={fadeUp} className="hero-identity mt-6 flex items-center gap-4 sm:mt-8 sm:gap-6">
+              <div className="hero-editorial-grid">
+                <motion.div variants={stagger} initial="hidden" animate="show" className="hero-editorial-main min-w-0">
+                  <motion.div variants={fadeUp} className="hero-identity flex items-center gap-4 sm:gap-6">
+                    <div className="min-w-0">
+                      <p className="font-mono text-[10px] uppercase leading-relaxed tracking-[0.12em] text-rack-dim sm:text-[11px]">
+                        Technical Sound Designer
+                        <br />
+                        Music Producer · Audio Programmer
+                      </p>
+                      <p className="mt-2 font-heading text-base font-semibold tracking-wide text-rack-ink sm:text-lg">技术声音设计师 · 音乐制作人</p>
+                    </div>
                     <button
                       type="button"
                       onClick={(e) => {
@@ -153,108 +144,66 @@ export default function App() {
                       aria-label="查看谢补柔的大图"
                       className="crt-glass relative h-24 w-24 shrink-0 cursor-zoom-in p-[3px] outline-offset-4 transition-transform duration-300 hover:scale-[1.04] sm:h-28 sm:w-28"
                     >
-                      <img
-                        src={avatarImg}
-                        alt="谢补柔 DanJuan 的头像"
-                        width={420}
-                        height={420}
-                        fetchPriority="high"
-                        className="h-full w-full rounded-md object-cover"
-                      />
+                      <img src={avatarImg} alt="谢补柔 DanJuan 的头像" width={420} height={420} fetchPriority="high" className="h-full w-full rounded-md object-cover" />
                     </button>
-                    <div className="min-w-0">
-                      <p className="font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-rack-dim max-[380px]:text-[9px] max-[380px]:tracking-[0.08em] sm:text-[11px]">
-                        Technical Sound Designer
-                        <br />
-                        · Music Producer · Audio Programmer
-                      </p>
-                      <p className="mt-1.5 font-heading text-base font-semibold tracking-wide text-rack-ink max-[380px]:text-[14px] max-[380px]:tracking-normal sm:text-lg">
-                        技术声音设计师兼音乐人
-                      </p>
-                    </div>
                   </motion.div>
 
-                  <motion.h1
-                    variants={fadeUp}
-                    id="hero-title"
-                    className="mt-7 font-heading text-[4.5rem] font-bold leading-[0.9] tracking-[-0.055em] text-rack-ink sm:mt-8 sm:text-8xl lg:text-[7rem]"
-                  >
+                  <motion.h1 variants={fadeUp} id="hero-title" className="mt-6 font-heading text-[4.5rem] font-bold leading-[0.9] tracking-[-0.055em] text-rack-ink max-[380px]:text-[3.5rem] sm:text-8xl lg:text-[7rem]">
                     谢补柔
                   </motion.h1>
-                  <motion.p variants={fadeUp} className="mt-2 font-mono text-sm font-medium tracking-[0.46em] text-amber sm:text-base">
-                    DanJuan
+                  <motion.p variants={fadeUp} className="mt-2 font-mono text-sm font-medium tracking-[0.46em] text-amber sm:text-base">DanJuan</motion.p>
+
+                  <motion.p variants={fadeUp} className="hero-thesis mt-5 font-heading text-xl font-semibold leading-tight text-rack-ink sm:text-2xl">
+                    做声音，也写代码。
+                  </motion.p>
+                  <motion.p variants={fadeUp} className="mt-2.5 max-w-2xl text-sm leading-[1.9] text-rack-dim sm:text-[15px]">
+                    我做音乐十多年，也一直写代码。负责《边境开拓者》的音乐、音效和音频系统，现在正在开发《边境开拓者 2》。平时接编曲、混音、游戏音频和音频工具开发。
                   </motion.p>
 
-                  {/* 身份轮播屏 */}
-                  <motion.div variants={fadeUp} className="mt-6 flex min-h-[50px] items-center gap-3 border-y border-white/[0.08] px-1 py-3 sm:mt-7">
-                    <span aria-hidden="true" className="font-mono text-sm text-amber">
-                      &gt;
-                    </span>
-                    <RoleTicker
-                      roles={ROLES}
-                      className="font-mono text-[13px] font-medium leading-snug text-amber-hi sm:text-[15px]"
-                    />
+                  <motion.div variants={fadeUp} className="mt-5 flex flex-wrap gap-2.5">
+                    <a href="#works" className="btn-metal btn-amber h-11 px-5 font-mono text-xs uppercase tracking-[0.18em]">看作品</a>
+                    <a href="#contact" className="btn-metal h-11 px-5 font-mono text-xs uppercase tracking-[0.18em]">联系我</a>
                   </motion.div>
-
-                  <motion.p variants={fadeUp} className="mt-6 max-w-2xl text-sm leading-[1.9] text-rack-dim sm:mt-7 sm:text-[15px]">
-                    我是技术声音设计师兼音乐人。从小写代码，做音乐也十多年了。《边境开拓者》的音频负责人，现在在开发《边境开拓者 2》。
-                    <span className="text-rack-ink">
-                      {" "}
-                      代码这边做 Audio Programmer 和全栈开发；音乐这边，是全网播放 2 亿+ 的独立音乐人、混音师和游戏音频总监。
-                    </span>
-                  </motion.p>
 
                   <motion.ul variants={fadeUp} className="mt-5 flex flex-wrap gap-2" aria-label="技能标签">
                     {SKILL_TAGS.map((tag) => (
-                      <li
-                        key={tag}
-                        className="flex items-center gap-2 rounded-sm border border-white/[0.08] bg-black/25 px-3 py-2 font-mono text-[10px] tracking-[0.08em] text-rack-dim transition-colors hover:border-amber/35 hover:text-amber-hi"
-                      >
+                      <li key={tag} className="flex items-center gap-2 rounded-sm border border-white/[0.08] bg-black/25 px-3 py-2 font-mono text-[10px] tracking-[0.08em] text-rack-dim">
                         <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber/70" />
                         {tag}
                       </li>
                     ))}
                   </motion.ul>
-
-                  <motion.dl variants={fadeUp} className="mt-8 grid grid-cols-3 gap-0 border-y border-white/[0.08] py-4 sm:mt-9 sm:py-5" aria-label="关键数据">
-                    {STATS.map((stat) => (
-                      <div key={stat.label} className="flex flex-col-reverse border-r border-white/[0.08] px-2 first:pl-0 last:border-r-0 sm:px-5">
-                        <dt className="mt-1 font-mono text-[10px] tracking-[0.06em] text-rack-dim">{stat.label}</dt>
-                        <dd className="font-mono text-lg font-bold tabular-nums tracking-tight text-amber sm:text-3xl">
-                          <CountUp to={stat.to} decimals={stat.decimals} suffix={stat.suffix} />
-                        </dd>
-                      </div>
-                    ))}
-                  </motion.dl>
-                  <motion.div variants={fadeUp} className="mt-5 sm:mt-6">
-                    <HeroConsole />
-                  </motion.div>
                 </motion.div>
-                </div>
 
-                {/* 右侧机架视觉仅在桌面展开，低端设备使用同构静态监视器。 */}
-                <div className="hidden lg:block">
-                  {can3d ? (
-                    <SceneBoundary fallback={<RackSceneFallback />}>
-                      <Suspense fallback={<RackSceneFallback loading />}>
-                        {show3d ? <RackScene progress={progress} /> : <RackSceneFallback loading />}
-                      </Suspense>
-                    </SceneBoundary>
-                  ) : (
-                    <RackSceneFallback />
-                  )}
-                </div>
+                <motion.aside variants={fadeUp} className="hero-facts" aria-label="工作信息">
+                  <div className="hero-facts-head">
+                    <span className="silk text-amber">PROFILE / 01</span>
+                    <span className="silk flex items-center gap-1.5"><Led color="green" /> ONLINE</span>
+                  </div>
+                  <dl className="hero-facts-list">
+                    <div><dt>现在在做</dt><dd>《边境开拓者 2》</dd></div>
+                    <div><dt>主要工作</dt><dd>Game Audio Lead</dd></div>
+                    <div><dt>可以找我</dt><dd>Music · Mix · Sound · Code</dd></div>
+                  </dl>
+                  <p className="hero-facts-note">把声音做得好听，把工具做得好用。</p>
+                </motion.aside>
               </div>
+
+              <motion.dl variants={stagger} initial="hidden" animate="show" className="hero-proof" aria-label="工作数据">
+                <div className="hero-proof-heading"><span className="silk text-amber">WORK RECORD</span><span className="silk">VERIFIED / 2027</span></div>
+                <div className="hero-proof-stats">
+                  {STATS.map((stat) => (
+                    <div key={stat.label} className="hero-proof-stat">
+                      <dd className="font-mono text-2xl font-bold tabular-nums tracking-tight text-amber sm:text-3xl"><CountUp to={stat.to} decimals={stat.decimals} suffix={stat.suffix} /></dd>
+                      <dt className="mt-1 font-mono text-[10px] tracking-[0.06em] text-rack-dim">{stat.label}</dt>
+                    </div>
+                  ))}
+                </div>
+              </motion.dl>
             </div>
 
             <div className="mt-4 flex justify-center">
-              <a
-                href="#works"
-                className="hint-bob flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-rack-dim transition-colors hover:text-amber"
-              >
-                Scroll · 往下看
-                <span aria-hidden="true">▼</span>
-              </a>
+              <a href="#works" className="hint-bob flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-rack-dim transition-colors hover:text-amber">Scroll · 往下看 <span aria-hidden="true">▼</span></a>
             </div>
           </section>
 
@@ -405,7 +354,6 @@ export default function App() {
           {/* ============ FOOTER ============ */}
           <footer className="relative pb-12">
             <div className="rack-panel px-6 py-6 text-center">
-              <PanelScrews />
               <p className="font-heading text-sm font-semibold tracking-[0.3em] text-rack-ink">DanJuan</p>
               <p className="mt-1.5 font-mono text-[10px] tracking-[0.2em] text-rack-dim">
                 © {YEAR} DanJuan · 一念即是极乐
